@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>WhyUs PRO – živě</title>
+<link rel="icon" href="/icon.png">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;800&family=JetBrains+Mono:wght@500;800&display=swap" rel="stylesheet">
+<style>[hidden]{display:none!important}
+:root{--bg:#0c0c0e;--p:#151518;--p2:#1f1f23;--ln:#2d2d33;--ink:#ececee;--mut:#8e8e96;--y:#f6c650;--f:#d42e96;--ok:#46c26a}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:15px/1.45 Manrope,system-ui,sans-serif}
+button,input,select{font:inherit;color:inherit}
+button{background:var(--p2);border:1px solid var(--ln);border-radius:8px;padding:7px 11px;cursor:pointer;min-height:38px}
+button:hover{border-color:var(--y)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--y);outline-offset:1px}
+button.hot{background:linear-gradient(90deg,var(--y),var(--f));color:#1a0612;border:0;font-weight:800}
+button.on{background:var(--f);border-color:var(--f);color:#fff}
+input,select{background:#08080a;border:1px solid var(--ln);border-radius:8px;padding:7px 9px;font-size:15px}
+kbd{border:1px solid var(--ln);border-bottom-width:2px;border-radius:4px;padding:0 5px;font-size:12px;color:var(--mut)}
+h2{font-size:12px;color:var(--mut);margin:16px 0 7px;font-weight:600}
+.help{font-size:13px;color:var(--mut);line-height:1.55}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{display:flex;flex-wrap:wrap;align-items:center;gap:7px;padding:9px 12px;border-bottom:1px solid var(--ln);background:var(--p)}
+header .logo{display:flex;align-items:center;gap:8px;font-weight:800;font-size:16px;margin-right:6px}
+header .live{background:#e5484d;color:#fff;font-size:11px;font-weight:800;padding:2px 7px;border-radius:5px;letter-spacing:.06em}
+header .sp{flex:1}
+#bpm{width:62px;text-align:center}
+main{display:grid;grid-template-columns:270px minmax(0,1fr) 430px;height:calc(100% - 57px)}
+main>section{overflow:auto;padding:12px}
+#left{border-right:1px solid var(--ln)}
+#side{background:var(--p);border-left:1px solid var(--ln)}
+.song{display:flex;gap:8px;align-items:center;padding:8px 10px;border:1px solid var(--ln);border-radius:9px;margin-bottom:6px;cursor:pointer;background:var(--p)}
+.song:hover{border-color:#55555c}
+.song.sel{border-color:var(--y);background:#26200f}
+.song .no{color:var(--mut);font-size:12px;width:16px;text-align:right}
+.song .tt{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.song small{display:block;color:var(--mut);font-size:12px}
+.sec{margin-bottom:12px}
+.sh{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;margin-bottom:5px}
+.sh .chip{width:30px;height:9px;border-radius:5px}
+.sh small{color:var(--mut);font-weight:500}
+.row{display:flex;gap:10px;align-items:flex-end;padding:6px 11px;border:1px solid var(--ln);border-radius:8px;margin-bottom:4px;background:var(--p);cursor:pointer}
+.row:hover{border-color:#55555c}
+.row .n{color:var(--mut);font-size:12px;width:20px;flex:none;text-align:right;padding-bottom:2px}
+.row pre{margin:0;font:500 14px/1.3 "JetBrains Mono",ui-monospace,Consolas,monospace;white-space:pre-wrap}
+.row pre .c{color:var(--y);font-weight:800;display:block;white-space:pre}
+.row.ph pre{color:var(--mut);font-style:italic}
+.row.live{border-color:var(--y);background:#2a2010;box-shadow:inset 4px 0 0 var(--f)}
+.row.nx{border-style:dashed;border-color:#6a6a70}
+.row.cue{box-shadow:inset 4px 0 0 var(--ok)}
+.pvs{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pv{width:100%;aspect-ratio:16/9;border:1px solid var(--ln);border-radius:7px;background:#000;display:block}
+.lab{display:flex;justify-content:space-between;font-size:12px;color:var(--mut);margin:4px 0}
+.lab b{color:var(--y)}
+.ctl{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}
+.ctl button{display:flex;justify-content:space-between;align-items:center}
+.box{border:1px solid var(--ln);border-radius:10px;padding:10px;margin-top:12px;background:#111114}
+.box .top{display:flex;align-items:center;gap:8px}
+.dot{width:10px;height:10px;border-radius:50%;background:#444;flex:none}
+.dot.on{background:var(--ok);box-shadow:0 0 8px var(--ok)}
+#heard{font:13px/1.4 "JetBrains Mono",monospace;color:#cfcfd4;min-height:38px;margin-top:8px;padding:6px 8px;background:#08080a;border-radius:6px;word-break:break-word}
+#heard .m{color:var(--y)}
+.fr{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:13px;color:var(--mut)}
+.fr input[type=range]{flex:1}
+#cueBox{display:none;margin-top:8px;padding:8px 10px;border-radius:8px;background:#173d22;color:#b9f3c9;font-weight:700}
+#qr{background:#fff;padding:8px;border-radius:8px;width:max-content;margin-top:8px}
+#phUrl{font:13px "JetBrains Mono",monospace;word-break:break-all}
+dialog{background:var(--p);color:var(--ink);border:1px solid var(--ln);border-radius:12px;width:min(560px,94vw);padding:18px}
+dialog::backdrop{background:rgba(0,0,0,.65)}
+dialog .btns{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.fld{display:grid;grid-template-columns:110px minmax(0,1fr);gap:8px;align-items:center;font-size:14px}
+#rdy .song,#lqRes .song{cursor:default}
+.song .ab{display:flex;gap:4px;flex:none}.song .ab button{min-height:30px;padding:3px 8px;font-size:13px}
+.song.ins .tt{opacity:.55}
+#lq{width:100%;margin-top:8px}
+#toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:#2a2010;border:1px solid var(--y);padding:10px 16px;border-radius:8px;display:none;z-index:60;max-width:90vw}
+@media(max-width:1150px){main{grid-template-columns:1fr;height:auto}#left,#side{border:0}}
+</style>
+<header>
+  <div class="logo"><img src="/icon.png" alt="" width="26" height="26"><span class="live">ŽIVĚ</span><span id="setTitle"></span></div>
+  <button class="hot" id="bOut">▶ Výstupy na obrazovky</button>
+  <button id="bWinL">Lidé v okně</button>
+  <button id="bWinK">Kapela v okně</button>
+  <span class="sp"></span>
+  <button id="bHelp" title="Nápověda">? Nápověda</button>
+  <button id="bFol">🎤 Sledovat zpěv <kbd>S</kbd></button>
+  <span class="help">Tempo</span><input id="bpm" type="number" min="40" max="220"><button id="bTap">Tap <kbd>T</kbd></button>
+</header>
+<main>
+  <section id="left">
+    <h2 style="margin-top:0">Písně</h2>
+    <div id="songs"></div>
+    <h2>⚡ Pohotovost <span class="help" style="font-weight:400">– přidat do setu i během hraní</span></h2>
+    <div id="rdy"></div>
+    <input id="lq" placeholder="Hledat v celé knihovně…  ( / )" aria-label="Hledat v knihovně" autocomplete="off">
+    <div id="lqRes"></div>
+    <div class="box">
+      <div class="top"><span class="dot" id="phDot"></span><b style="flex:1">Telefon zpěvačky</b></div>
+      <p class="help" style="margin:6px 0 0">Na stejné Wi-Fi otevřete v telefonu adresu nebo naskenujte kód:</p>
+      <div id="phUrl"></div><div id="qr" hidden></div>
+      <p class="help" style="margin:8px 0 0">PIN: <b id="phPin" style="color:var(--y);font-size:18px"></b></p>
+      <p class="help" id="phLast">Zatím žádný povel.</p>
+    </div>
+    <h2>Ovládání</h2>
+    <p class="help"><kbd>→</kbd> <kbd>mezerník</kbd> <kbd>PgDn</kbd> další řádek · <kbd>←</kbd> <kbd>PgUp</kbd> zpět · <kbd>N</kbd>/<kbd>P</kbd> píseň · <kbd>B</kbd> zatemnit · <kbd>C</kbd> skrýt text · <kbd>R</kbd> refrén znovu · <kbd>S</kbd> sledovat zpěv · <kbd>T</kbd> ťukat tempo · <kbd>Esc</kbd> zrušit čekající část · <kbd>/</kbd> hledat píseň v knihovně</p>
+  </section>
+
+  <section id="flow"></section>
+
+  <section id="side">
+    <div class="pvs">
+      <div><div class="lab"><span>Lidé</span><b id="tag"></b></div><iframe id="pvL" class="pv" title="Náhled pro lidi"></iframe></div>
+      <div><div class="lab"><span>Kapela</span></div><iframe id="pvK" class="pv" title="Náhled pro kapelu"></iframe></div>
+    </div>
+    <div id="cueBox"></div>
+    <div class="ctl">
+      <button id="bPrev"><span>← Zpět</span><kbd>←</kbd></button>
+      <button id="bNext"><span>Další →</span><kbd>→</kbd></button>
+      <button id="bBlack"><span>Zatemnit</span><kbd>B</kbd></button>
+      <button id="bClear"><span>Skrýt text</span><kbd>C</kbd></button>
+      <button id="bRep" style="grid-column:1/3"><span>↺ Refrén znovu</span><kbd>R</kbd></button>
+    </div>
+    <div class="box">
+      <div class="top"><span class="dot" id="dot"></span><b style="flex:1">Sledování zpěvu</b><span id="fstat" class="help">vypnuto</span></div>
+      <div id="heard">—</div>
+      <div class="fr">Citlivost <input type="range" id="thr" min="0.4" max="0.95" step="0.05"> <span id="thrV"></span></div>
+      <div class="fr">Min. doba řádku <input type="range" id="dwell" min="400" max="3000" step="100"> <span id="dwellV"></span></div>
+      <p class="help" style="margin:8px 0 0">Pořadí rozhodování: povel z telefonu → rozpoznaný zpěv → šipky. Zpěv do počítače: v Chrome jako mikrofon vyberte zvukovou kartu (Wing USB) se samostatným busem jen se zpěvem.</p>
+    </div>
+    <div class="ctl"><button id="bCloseOut" style="grid-column:1/3">Zavřít výstupy</button></div>
+  </section>
+</main>
+
+<dialog id="dOut">
+  <h2 style="margin-top:0;font-size:16px;color:var(--ink)">Výstupy na obrazovky</h2>
+  <p class="help" id="outInfo"></p>
+  <div class="fld"><label for="scrL">Lidé (projektor)</label><select id="scrL"></select><label for="scrK">Kapela (TV)</label><select id="scrK"></select></div>
+  <div class="btns"><span style="flex:1"></span><button id="outCancel">Zrušit</button><button class="hot" id="outGo">▶ Spustit na celou obrazovku</button></div>
+</dialog>
+<div id="toast"></div>
+
+<script src="/shared.js"></script>
+<script>
+{
+const {BUILTIN,bgState,esc,strip,TYPE,secName,SECCOL,chordLine,buildSlides,STAGE_HTML,BAND_HTML}=CH;
+const $=id=>document.getElementById(id);
+function toast(m){const t=$('toast');t.textContent=m;t.style.display='block';clearTimeout(t._h);t._h=setTimeout(()=>t.style.display='none',7000);}
+async function api(path,opt={}){const r=await fetch(path,Object.assign({cache:'no-store'},opt,opt.json?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(opt.json)}:{}));const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||r.status);return j;}
+let LS={};try{LS=JSON.parse(localStorage.getItem('chvaly-live'))||{};}catch(e){}
+const L=Object.assign({thr:.7,dwell:900,screens:{}},LS);
+const saveL=()=>{try{localStorage.setItem('chvaly-live',JSON.stringify(L));}catch(e){}};
+
+/* ================= DATA ================= */
+let phoneOn=0,DB=null,SET=null,songs=[],si=0,built=null,slides=[],idx=-1,black=false,clear=false,cue=null,beatEpoch=Date.now(),taps=[],ver=0,winL=null,winK=null,bpmOver={};
+const allBgs=()=>BUILTIN.concat(DB.bgs||[]);
+const bgById=id=>allBgs().find(b=>b.id===id)||BUILTIN[0];
+const song=()=>songs[si];
+const bpmOf=s=>bpmOver[s.id]||s.bpm||(DB.settings&&DB.settings.bpm)||104;
+function into(doc,html){doc.open();doc.write(html);doc.close();}
+into($('pvL').contentDocument,STAGE_HTML);into($('pvK').contentDocument,BAND_HTML);
+
+/* ================= STAV ================= */
+function audienceState(){
+  const sg=song(),s=slides[idx],b=bgById(sg.bg);
+  const base=Object.assign({bpm:bpmOf(sg),beatEpoch,black},bgState(b,s?s.ty:'S'));
+  if(!s)return Object.assign(base,{dust:.5,edge:0,spd:.1,glow:0,cen:0,line:'',key:'none'+sg.id});
+  return Object.assign(base,s.look,{line:clear?'':s.t,burst:s.burst&&!clear,key:sg.id+'|'+idx+'|'+clear+'|'+s.t});
+}
+function bandState(){
+  const sg=song(),s=slides[idx],ns=songs[si+1];
+  const d={title:(si+1)+'. '+sg.title,key:sg.key,bpm:bpmOf(sg),black,nextSong:ns?ns.title:'',cue:cue?secName(cue):''};
+  const ln=x=>x&&x.t?{c:chordLine(x.ch),l:x.t}:null;
+  let j=idx+1;while(j<slides.length&&!slides[j].t)j++;
+  if(!s){d.blank='Připraveno';d.next=ln(slides.find(x=>x.t));d.nextSec=slides[0]?secName(slides[0].tk):'';return d;}
+  d.sec=secName(s.tk);d.secCol=SECCOL[s.ty]||'#f6c650';d.pos=s.t?(s.li+1)+'/'+s.n:'';
+  if(s.blank)d.blank=secName(s.tk);else d.cur=ln(s);
+  d.next=ln(slides[j]);let k=idx+1;while(k<slides.length&&slides[k].ti===s.ti)k++;d.nextSec=slides[k]?secName(slides[k].tk):'konec písně';
+  return d;
+}
+function phoneState(){
+  const sg=song(),s=slides[idx],seen=[],secs=[];
+  slides.forEach(x=>{if(!x.t||seen.includes(x.tk))return;seen.push(x.tk);secs.push({k:x.tk,n:secName(x.tk),ty:x.ty});});
+  return{song:sg.title,pos:si+1,count:songs.length,next:songs[si+1]?songs[si+1].title:'',sections:secs,cur:s?{k:s.tk,n:secName(s.tk),line:s.t,li:s.li+1,of:s.n}:null,cue,black,follow};
+}
+let postT=null;
+function push(){
+  const A=audienceState(),B=bandState();
+  try{const w=$('pvL').contentWindow;if(w.show)w.show(A);else w.__init=A;}catch(e){}
+  try{const w=$('pvK').contentWindow;if(w.band)w.band(B);else w.__init=B;}catch(e){}
+  clearTimeout(postT);postT=setTimeout(()=>api('/api/live/state',{json:{v:++ver,a:A,b:B,ph:phoneState()}}).catch(()=>{}),0);
+  const s=slides[idx];
+  $('tag').textContent=black?'ZATEMNĚNO':clear?'BEZ TEXTU':s?secName(s.tk):'připraveno';
+  $('bBlack').classList.toggle('on',black);$('bClear').classList.toggle('on',clear);
+  $('cueBox').style.display=cue?'block':'none';$('cueBox').textContent=cue?'Čeká: '+secName(cue)+' – přepne po dozpívání řádku (Esc zruší)':'';
+  const cj=cue?findStart(cue):-1;
+  document.querySelectorAll('.row').forEach(r=>{const i=+r.dataset.i;r.classList.toggle('live',i===idx);r.classList.toggle('nx',i===idx+1&&!cue);r.classList.toggle('cue',i===cj);});
+  const lr=document.querySelector('.row.live');if(lr)lr.scrollIntoView({block:'nearest',behavior:'smooth'});
+}
+function findStart(tk){
+  for(let j=idx+1;j<slides.length;j++)if(slides[j].tk===tk&&slides[j].li===0)return j;
+  for(let j=Math.min(idx,slides.length-1);j>=0;j--)if(slides[j].tk===tk&&slides[j].li===0)return j;
+  return -1;
+}
+function go(i,auto){
+  if(cue&&i===idx+1){const j=findStart(cue);if(j>-1){i=j;}cue=null;}
+  if(i>=slides.length){if(!auto)nextSong();return;}
+  if(i<-1)i=-1;idx=i;black=false;clear=false;if(auto)lastAdv=Date.now();resetHeard();push();markPlayed();
+}
+function jumpNow(tk){const j=findStart(tk);cue=null;if(j>-1){lastAdv=Date.now();idx=j;black=false;clear=false;resetHeard();push();markPlayed();}}
+const playedIds=new Set();function markPlayed(){const s=song();if(idx<0||!s||playedIds.has(s.id))return;playedIds.add(s.id);api('/api/history',{json:{id:s.id}}).catch(()=>{});}
+function repeatChorus(){let k=-1;for(let j=Math.min(idx,slides.length-1);j>=0;j--){const t=slides[j].ty;if((t==='R'||t==='T')&&slides[j].li===0&&slides[j].t){k=j;break;}}
+  if(k<0)k=slides.findIndex(s=>s.ty==='R'&&s.li===0);if(k>-1){$('fstat').textContent='refrén znovu';cue=null;idx=k;resetHeard();push();}}
+function selectSong(i){if(i<0||i>=songs.length)return;si=i;built=buildSlides(song());slides=built.slides;idx=-1;cue=null;$('bpm').value=bpmOf(song());renderSongs();renderFlow();resetHeard();push();}
+function nextSong(){if(si<songs.length-1)selectSong(si+1);}
+
+/* ================= VYKRESLENÍ ================= */
+function renderSongs(){
+  $('songs').innerHTML=songs.map((s,i)=>`<div class="song${i===si?' sel':''}" data-i="${i}"><span class="no">${i+1}</span><span class="tt">${esc(s.title)}<small>${[s.key,s.bpm?s.bpm+' BPM':'',bgById(s.bg).n].filter(Boolean).map(esc).join(' · ')}</small></span></div>`).join('');
+  $('songs').querySelectorAll('.song').forEach(el=>el.onclick=()=>selectSong(+el.dataset.i));
+  renderReady();renderSearch();
+}
+/* ================= POHOTOVOST A HLEDÁNÍ ================= */
+const libById=id=>(DB.lib||[]).find(s=>s.id===id);
+function addItem(s){const inSet=songs.findIndex(x=>x.id===s.id),cur=inSet===si;
+  return`<div class="song${inSet>-1?' ins':''}" data-id="${esc(s.id)}"><span class="tt">${esc(s.title)}<small>${inSet>-1?(cur?'právě hraje':'v setu jako '+(inSet+1)+'.'):[s.key,s.bpm?s.bpm+' BPM':''].filter(Boolean).map(esc).join(' · ')||'&nbsp;'}</small></span>${cur?'':`<span class="ab"><button data-a="next" title="Zařadit hned za aktuální píseň">+ další</button><button data-a="now" title="Přepnout na ni hned teď">▶ teď</button></span>`}</div>`;}
+function bindAdd(box){box.querySelectorAll('button[data-a]').forEach(b=>b.onclick=e=>{e.stopPropagation();addSong(b.closest('.song').dataset.id,b.dataset.a==='now');});}
+function renderReady(){const list=(DB.ready||[]).map(libById).filter(Boolean);
+  $('rdy').innerHTML=list.length?list.map(addItem).join(''):'<p class="help" style="margin:0">Pohotovost je prázdná. Ve Studiu v Knihovně dejte u písní ⚡.</p>';bindAdd($('rdy'));}
+function renderSearch(){const q=strip($('lq').value.trim());if(!q){$('lqRes').innerHTML='';return;}
+  const r=(DB.lib||[]).filter(s=>strip(s.title+' '+(s.author||'')+' '+(s.text||'')).includes(q)).sort((a,b)=>(strip(b.title).includes(q)-strip(a.title).includes(q))||a.title.localeCompare(b.title,'cs')).slice(0,8);
+  $('lqRes').innerHTML=r.length?r.map(addItem).join(''):'<p class="help">Nic nenalezeno.</p>';bindAdd($('lqRes'));}
+function addSong(id,now){
+  const s=libById(id);if(!s||songs[si]&&songs[si].id===id)return;
+  if(!songs.length){songs=[s];SET.ids=[id];api('/api/set/add',{json:{set:SET.id,id,pos:0}}).catch(()=>{});$('lq').value='';selectSong(0);if(!phoneOn){phoneOn=1;initPhone();}return;}
+  const j=songs.findIndex(x=>x.id===id);if(j>-1){songs.splice(j,1);if(j<si)si--;}
+  songs.splice(si+1,0,s);SET.ids=songs.map(x=>x.id);
+  api('/api/set/add',{json:{set:SET.id,id,pos:si+1}}).catch(()=>toast('Do setu ve Studiu se to neuložilo – v pultu píseň je.'));
+  $('lq').value='';
+  if(now){selectSong(si+1);toast('Hraje: '+s.title);}else{renderSongs();push();toast('Zařazeno jako další: '+s.title);}
+}
+$('lq').oninput=renderSearch;
+$('lq').onkeydown=e=>{if(e.key==='Escape'){$('lq').value='';renderSearch();$('lq').blur();}else if(e.key==='Enter'){const f=$('lqRes').querySelector('button[data-a="next"]');if(f)f.click();}};
+// změny ze Studia a od týmu (knihovna, pohotovost, pozadí) – set v pultu zůstává, jak je
+setInterval(async()=>{if(!DB)return;let r;try{r=await api('/api/db/rev');}catch(e){return;}if(r.rev===DB._rev)return;
+  let d;try{d=await api('/api/db');}catch(e){return;}const cur=song();DB.lib=d.lib||[];DB.ready=d.ready||[];DB.bgs=d.bgs||[];DB._rev=d._rev;
+  songs=songs.map(x=>x===cur?x:(libById(x.id)||x));renderSongs();},5000);
+function renderFlow(){
+  let h='',prev=-1;const sg=song();
+  h+=`<div class="sh" style="font-size:18px;margin-bottom:10px">${esc(sg.title)}<small>${built.demo?'· píseň nemá text':''}</small></div>`;
+  slides.forEach((s,i)=>{
+    if(s.ti!==prev){if(prev>-1)h+='</div>';prev=s.ti;h+=`<div class="sec"><div class="sh"><span class="chip" style="background:${SECCOL[s.ty]||'#777'}"></span>${esc(secName(s.tk))}</div>`;}
+    const c=chordLine(s.ch);
+    h+=`<div class="row${s.ph||s.blank?' ph':''}" data-i="${i}"><span class="n">${s.blank?'':s.li+1}</span><pre>${c?`<span class="c">${esc(c)}</span>`:''}${esc(s.t||'('+secName(s.tk)+' – bez textu)')}</pre></div>`;
+  });
+  $('flow').innerHTML=h+(prev>-1?'</div>':'');
+  $('flow').querySelectorAll('.row').forEach(r=>r.onclick=()=>{cue=null;go(+r.dataset.i);});
+}
+
+/* ================= VÝSTUPY ================= */
+const OUT_PATH=k=>'/vystup?k='+k;
+function openPopup(k,o){
+  const f=o?`popup,left=${o.left},top=${o.top},width=${o.width},height=${o.height}`:'popup,width=1280,height=720';
+  const w=window.open(OUT_PATH(k),'chvaly-'+k,f);if(!w)toast('Prohlížeč zablokoval nové okno. Povolte vyskakovací okna pro localhost.');return w;
+}
+$('bWinL').onclick=()=>{winL=openPopup('lide');};$('bWinK').onclick=()=>{winK=openPopup('kapela');};
+let scr=[];
+$('bOut').onclick=async()=>{
+  scr=[];
+  if('getScreenDetails' in window){try{const d=await window.getScreenDetails();scr=d.screens.map((s,i)=>({i,label:(s.label||('Obrazovka '+(i+1)))+` – ${s.width}×${s.height}`+(s.isPrimary?' (hlavní)':''),left:s.left,top:s.top,width:s.width,height:s.height,primary:s.isPrimary}));}catch(e){}}
+  if(!scr.length){$('outInfo').textContent='Prohlížeč nedovolil zjistit monitory. Otevřu výstupy v oknech – přetáhněte je na projektor a TV a dvojklikem zapněte celou obrazovku.';scr=[{i:0,label:'okno (přetáhnout ručně)'}];}
+  else $('outInfo').textContent=`Nalezeno obrazovek: ${scr.length}. Vyberte, kam co poslat. Volba se zapamatuje.`;
+  const opts=sel=>scr.map(s=>`<option value="${s.i}"${s.label===sel?' selected':''}>${esc(s.label)}</option>`).join('')+'<option value="-1">nespouštět</option>';
+  const nonPrim=scr.filter(s=>!s.primary);
+  $('scrL').innerHTML=opts(L.screens.lide||(nonPrim[0]||scr[0]).label);$('scrK').innerHTML=opts(L.screens.kapela||(nonPrim[1]||nonPrim[0]||scr[0]).label);
+  $('dOut').showModal();
+};
+$('outCancel').onclick=()=>$('dOut').close();
+$('outGo').onclick=async()=>{
+  $('dOut').close();
+  for(const [k,sel] of [['lide',$('scrL').value],['kapela',$('scrK').value]]){
+    if(sel==='-1')continue;const s=scr[+sel];L.screens[k]=s.label;saveL();
+    let ok=false;
+    if(s.width){try{ok=(await api('/api/open',{json:{mode:'output',name:k,path:OUT_PATH(k),x:s.left,y:s.top,w:s.width,h:s.height}})).ok;}catch(e){}}
+    if(!ok){const w=openPopup(k,s.width?s:null);if(k==='lide')winL=w;else winK=w;}
+  }
+  setTimeout(push,800);
+};
+$('bCloseOut').onclick=async()=>{try{await api('/api/close-outputs',{json:{}});}catch(e){}[winL,winK].forEach(w=>{try{w&&w.close();}catch(e){}});};
+
+/* ================= TELEFON ================= */
+let lastPhone=0;
+async function initPhone(){
+  try{const i=await api('/api/info');$('phPin').textContent=i.pin;
+    const urls=i.ips.map(ip=>`http://${ip}:${i.port}/telefon`);
+    if(!urls.length){$('phUrl').textContent='Počítač není připojený k síti.';}
+    else{
+      let sel=0;const draw=()=>{$('phUrl').innerHTML=urls.map((u,k)=>`<div data-k="${k}" style="cursor:pointer;padding:2px 0;${k===sel?'color:var(--y);font-weight:700':'opacity:.6'}">${esc(u)}</div>`).join('')+(urls.length>1?'<div class="help">Nejde to? Klikněte na jinou adresu – změní se i QR kód.</div>':'');
+        $('phUrl').querySelectorAll('[data-k]').forEach(d=>d.onclick=()=>{sel=+d.dataset.k;draw();qr();});};
+      const qr=()=>{if(!window.QRCode)return;$('qr').innerHTML='';$('qr').hidden=false;new QRCode($('qr'),{text:urls[sel],width:132,height:132});};
+      draw();const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js';s.onload=qr;document.head.appendChild(s);}
+  }catch(e){$('phUrl').textContent='Základna neodpovídá.';}
+  const es=new EventSource('/api/live/stream');
+  es.addEventListener('cmd',e=>{const c=JSON.parse(e.data);handleCmd(c);});
+}
+function handleCmd(c){
+  lastPhone=Date.now();$('phDot').classList.add('on');
+  const t=new Date().toLocaleTimeString('cs-CZ',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+  let what='';
+  if(c.c==='next'){go(idx+1);what='další řádek';}
+  else if(c.c==='prev'){go(Math.max(-1,idx-1));what='zpět';}
+  else if(c.c==='cue'){if(slides.some(s=>s.tk===c.a)){cue=c.a;push();what='čeká '+secName(c.a);}}
+  else if(c.c==='now'){if(slides.some(s=>s.tk===c.a)){jumpNow(c.a);what='hned '+secName(c.a);}}
+  else if(c.c==='cancel'){cue=null;push();what='zrušeno';}
+  else if(c.c==='nsong'){nextSong();what='další píseň';}
+  else if(c.c==='black'){black=!black;push();what=black?'zatemnit':'odtemnit';}
+  $('phLast').textContent=what?`${t} – ${what}`:'';
+}
+setInterval(()=>{if(Date.now()-lastPhone>60000)$('phDot').classList.remove('on');},5000);
+
+/* ================= TEMPO, KLÁVESY ================= */
+function tap(){const now=Date.now();taps=taps.filter(t=>now-t<3000);taps.push(now);
+  if(taps.length>=3){const d=(taps[taps.length-1]-taps[0])/(taps.length-1);bpmOver[song().id]=Math.round(60000/d);$('bpm').value=bpmOver[song().id];}
+  beatEpoch=now;push();}
+function onKey(e){
+  if(/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)||$('dOut').open)return;const k=e.key;
+  if(['ArrowRight','ArrowDown',' ','PageDown','Enter'].includes(k)){e.preventDefault();go(idx+1);}
+  else if(['ArrowLeft','ArrowUp','PageUp'].includes(k)){e.preventDefault();cue=null;go(Math.max(-1,idx-1));}
+  else if(k==='b'||k==='B'||k==='.'){black=!black;push();}
+  else if(k==='c'||k==='C'){clear=!clear;push();}
+  else if(k==='t'||k==='T')tap();
+  else if(k==='n'||k==='N')nextSong();
+  else if(k==='p'||k==='P')selectSong(si-1);
+  else if(k==='s'||k==='S')toggleFollow();
+  else if(k==='r'||k==='R')repeatChorus();
+  else if(k==='Escape'){cue=null;push();}
+  else if(k==='Home'){cue=null;go(-1);}
+  else if(k==='/'){e.preventDefault();$('lq').focus();}
+}
+document.addEventListener('keydown',onKey);
+['pvL','pvK'].forEach(id=>{try{$(id).contentDocument.addEventListener('keydown',onKey);}catch(e){}});
+$('bNext').onclick=()=>go(idx+1);$('bPrev').onclick=()=>{cue=null;go(Math.max(-1,idx-1));};$('bRep').onclick=repeatChorus;
+$('bBlack').onclick=()=>{black=!black;push();};$('bClear').onclick=()=>{clear=!clear;push();};$('bTap').onclick=tap;
+$('bpm').oninput=()=>{const v=+$('bpm').value;if(v>=40&&v<=220){bpmOver[song().id]=v;push();}};
+
+/* ================= SLEDOVÁNÍ ZPĚVU ================= */
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+let rec=null,follow=false,recent=[],lastAdv=0,ign={i:-1,c:0},lastRes={i:0,c:0},hl=new Set();
+const norm=s=>strip(s).replace(/[^a-z0-9 ]+/g,' ').split(/\s+/).filter(Boolean);
+const sig=w=>{const f=w.filter(x=>x.length>2);return f.length>=2?f:w;};
+function lev(a,b){const m=a.length,n=b.length;if(!m||!n)return Math.max(m,n);let p=Array.from({length:n+1},(_,j)=>j);for(let i=1;i<=m;i++){const c=[i];for(let j=1;j<=n;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=c;}return p[n];}
+const wsim=(a,b)=>a===b?1:(a.length>=4&&b.length>=4&&a.startsWith(b.slice(0,4))&&b.startsWith(a.slice(0,4)))?.85:1-lev(a,b)/Math.max(a.length,b.length);
+function score(t,h){if(!t.length)return 0;let n=0;t.forEach(w=>{if(h.some(x=>wsim(w,x)>=.72))n++;});return n/t.length;}
+function resetHeard(){ign={i:lastRes.i,c:lastRes.c};recent=[];showHeard();}
+function showHeard(){$('heard').innerHTML=recent.length?recent.map(w=>hl.has(w)?`<span class="m">${esc(w)}</span>`:esc(w)).join(' '):'—';}
+function decide(){
+  hl=new Set();if(!follow||Date.now()-lastAdv<L.dwell)return;const cur=slides[idx],thr=L.thr;
+  if(cue){const j=findStart(cue);if(j>-1&&slides[j].t){const head=sig(norm(slides[j].t)).slice(0,2);if(head.length&&score(head,recent.slice(-5))>=1){head.forEach(w=>hl.add(w));$('fstat').textContent='začátek: '+secName(cue);jumpNow(cue);return;}}}
+  if(cur&&cur.t){const sw=sig(norm(cur.t)),tail=sw.slice(-3),h=recent.slice(-8),lw=sw[sw.length-1],lastHit=h.some(x=>wsim(x,lw)>=.72);
+    if(tail.length&&(score(tail,h)>=thr||(lastHit&&recent.length>=Math.ceil(sw.length/2)))){tail.forEach(w=>hl.add(w));$('fstat').textContent='konec řádku → další';go(idx+1,true);return;}}
+  for(let j=idx+1;j<=Math.min(slides.length-1,idx+6);j++){const s=slides[j];if(!s.t)continue;const near=j===idx+1,head=sig(norm(s.t)).slice(0,near?2:3);if(!near&&head.length<3)continue;
+    if(score(head,recent.slice(-5))>=(near?1:Math.max(thr,.75))){head.forEach(w=>hl.add(w));$('fstat').textContent=near?'začátek dalšího řádku':'skok o '+(j-idx)+' řádky';cue=null;go(j,true);return;}}
+  let best=-1,bd=1e9;
+  slides.forEach((s,j)=>{if(!s.t||s.li!==0||j===idx||(j>idx&&j<=idx+6))return;const head=sig(norm(s.t)).slice(0,3);if(head.length<2)return;
+    if(score(head,recent.slice(-5))>=(head.length>=3?Math.max(thr,.8):1)){const d=j<idx?(idx-j)*.5:j-idx;if(d<bd){bd=d;best=j;}}});
+  if(best>-1){$('fstat').textContent='mimo plán → '+secName(slides[best].tk);cue=null;go(best,true);}
+}
+window.__followFeed=results=>{const all=[],from=Math.max(0,results.length-4);
+  for(let i=from;i<results.length;i++){if(i<ign.i)continue;let ws=norm(results[i]);if(i===ign.i)ws=ws.slice(ign.c);all.push(...ws);}
+  lastRes={i:results.length-1,c:norm(results[results.length-1]||'').length};recent=all.slice(-14);decide();showHeard();};
+function setFol(on){follow=on;$('dot').classList.toggle('on',on);$('bFol').classList.toggle('on',on);if(!on)$('fstat').textContent='vypnuto';push();}
+function toggleFollow(){
+  if(follow){setFol(false);try{rec&&rec.stop();}catch(e){}return;}
+  if(!SR){toast('Tento prohlížeč neumí rozpoznávat řeč. Použijte Google Chrome.');return;}
+  rec=new SR();rec.lang='cs-CZ';rec.continuous=true;rec.interimResults=true;
+  rec.onresult=e=>{const a=[];for(let i=0;i<e.results.length;i++)a.push(e.results[i][0].transcript);window.__followFeed(a);};
+  rec.onerror=e=>{$('fstat').textContent='chyba: '+e.error;if(e.error==='not-allowed'||e.error==='service-not-allowed'){setFol(false);toast('Chrome nepovolil mikrofon. Klikněte na ikonu zámku vlevo od adresy a povolte mikrofon.');}
+    if(e.error==='network')toast('Rozpoznávání potřebuje internet.');};
+  rec.onend=()=>{ign={i:-1,c:0};lastRes={i:0,c:0};if(follow)setTimeout(()=>{try{rec.start();}catch(e){}},150);};
+  try{rec.start();setFol(true);$('fstat').textContent='poslouchám';}catch(e){toast('Rozpoznávání se nepodařilo spustit.');}
+}
+$('bFol').onclick=toggleFollow;
+$('bHelp').onclick=()=>{window.open('/napoveda#zive','chvaly-napoveda');};
+$('thr').value=L.thr;$('dwell').value=L.dwell;
+const showSet=()=>{$('thrV').textContent=Math.round(L.thr*100)+' %';$('dwellV').textContent=(L.dwell/1000).toFixed(1)+' s';};
+$('thr').oninput=()=>{L.thr=+$('thr').value;saveL();showSet();};$('dwell').oninput=()=>{L.dwell=+$('dwell').value;saveL();showSet();};showSet();
+
+/* ================= START ================= */
+(async()=>{
+  try{DB=await api('/api/db');}catch(e){toast('Základna neodpovídá.');return;}
+  const want=new URLSearchParams(location.search).get('set');
+  SET=(DB.sets||[]).find(s=>s.id===want)||(DB.sets||[]).find(s=>s.id===DB.curSet)||(DB.sets||[])[0];
+  if(!SET){$('flow').innerHTML='<p class="help">Žádný set. Připravte ho ve Studiu.</p>';return;}
+  document.title='Živě – '+SET.name;$('setTitle').textContent=SET.name;
+  songs=SET.ids.map(id=>(DB.lib||[]).find(s=>s.id===id)).filter(Boolean);
+  if(!songs.length){$('flow').innerHTML='<p class="help">Set je prázdný. Píseň přidejte vlevo z pohotovosti nebo hledáním v knihovně.</p>';renderReady();return;}
+  selectSong(0);phoneOn=1;initPhone();setTimeout(push,300);
+})();
+window.__live={go,handleCmd,testFollow:()=>{follow=true;},get idx(){return idx},get slides(){return slides},get cue(){return cue},selectSong};
+}
+</script>
+</body>
+</html>

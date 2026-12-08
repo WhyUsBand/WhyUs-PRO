@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nápověda – WhyUs PRO</title>
+<link rel="icon" href="/icon.png">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;800&family=JetBrains+Mono:wght@500;800&display=swap" rel="stylesheet">
+<style>
+[hidden]{display:none!important}
+:root{--bg:#0c0c0e;--p:#151518;--p2:#1f1f23;--ln:#2d2d33;--ink:#ececee;--mut:#9a9aa2;--y:#f6c650;--f:#d42e96}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:20px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Manrope,system-ui,sans-serif}
+a{color:var(--y)}
+button,input{font:inherit;color:inherit}
+button{background:var(--p2);border:1px solid var(--ln);border-radius:8px;padding:7px 12px;cursor:pointer;min-height:38px}
+button:hover{border-color:var(--y)}
+button.hot{background:linear-gradient(90deg,var(--y),var(--f));color:#1a0612;border:0;font-weight:800}
+input{background:#08080a;border:1px solid var(--ln);border-radius:8px;padding:8px 10px;font-size:16px;width:100%}
+.lay{display:grid;grid-template-columns:260px minmax(0,1fr);min-height:100vh}
+nav{position:sticky;top:0;height:100vh;overflow:auto;padding:18px 14px;border-right:1px solid var(--ln);background:var(--p)}
+nav .logo{display:flex;gap:8px;align-items:center;font-weight:800;margin-bottom:14px}
+nav a{display:block;color:var(--ink);text-decoration:none;padding:5px 8px;border-radius:6px;font-size:15px}
+nav a:hover{background:var(--p2)}
+main{padding:24px clamp(16px,4vw,56px) 80px;max-width:900px}
+h1{font-size:34px;line-height:1.1;margin:0 0 6px}
+h2{font-size:24px;margin:42px 0 8px;padding-top:6px;border-top:1px solid var(--ln)}
+h3{font-size:17px;margin:20px 0 4px;color:var(--y)}
+p,li{color:#d6d6dc}
+.lead{color:var(--mut)}
+kbd{border:1px solid var(--ln);border-bottom-width:2px;border-radius:4px;padding:0 6px;font:13px "JetBrains Mono",monospace;color:#ddd;background:#111}
+code,pre{font-family:"JetBrains Mono",monospace;font-size:14px}
+pre{background:#08080a;border:1px solid var(--ln);border-radius:8px;padding:12px;overflow-x:auto;line-height:1.45}
+pre b{color:var(--y);font-weight:800}
+table{border-collapse:collapse;width:100%;font-size:15px;margin:8px 0}
+td,th{border-bottom:1px solid var(--ln);padding:6px 8px;text-align:left;vertical-align:top}
+th{color:var(--mut);font-weight:600}
+.tip{border:1px solid #4a3d16;background:#211b0b;border-radius:8px;padding:10px 12px;margin:10px 0}
+.warn{border:1px solid #4d1d27;background:#22100f;border-radius:8px;padding:10px 12px;margin:10px 0}
+.top{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:14px 0 4px}
+#none{color:var(--mut)}
+mark{background:#5a4a12;color:#fff;border-radius:3px}
+@media(max-width:800px){.lay{grid-template-columns:1fr}nav{position:static;height:auto;border-right:0;border-bottom:1px solid var(--ln)}}
+</style>
+</head>
+<body>
+<div class="lay">
+<nav aria-label="Obsah nápovědy">
+  <div class="logo"><img src="/icon.png" alt="" width="24" height="24">Nápověda</div>
+  <input id="q" type="search" placeholder="Hledat…" aria-label="Hledat v nápovědě">
+  <div style="height:10px"></div>
+  <a href="#start">První spuštění</a>
+  <a href="#prehled">Jak to celé funguje</a>
+  <a href="#planning">Planning Center</a>
+  <a href="#sety">Sety a knihovna</a>
+  <a href="#pohotovost">Pohotovost</a>
+  <a href="#tym">Sdílená knihovna týmu</a>
+  <a href="#text">Text a akordy</a>
+  <a href="#poradi">Pořadí částí</a>
+  <a href="#pozadi">Pozadí</a>
+  <a href="#animace">Vlastní animace</a>
+  <a href="#export">Export</a>
+  <a href="#zive">Živé promítání</a>
+  <a href="#vystupy">Projektor a TV</a>
+  <a href="#telefon">Telefon zpěvačky</a>
+  <a href="#zpev">Sledování zpěvu</a>
+  <a href="#klavesy">Klávesové zkratky</a>
+  <a href="#data">Data a zálohy</a>
+  <a href="#aktualizace">Aktualizace</a>
+  <a href="#problemy">Řešení problémů</a>
+</nav>
+<main>
+<h1>WhyUs PRO – nápověda</h1>
+<p class="lead">Vše o programu na jednom místě. Hledáte-li konkrétní věc, napište ji do pole vlevo nahoře.</p>
+<div class="top"><button class="hot" id="tour">▶ Spustit prohlídku Studia znovu</button><span id="none" hidden>Nic nenalezeno.</span></div>
+
+<section id="start"><h2>První spuštění</h2>
+<ol>
+<li>Nainstalujte <b>Google Chrome</b> a <b>Node.js</b> (verze LTS, vše výchozí).</li>
+<li>Složku programu dejte mimo OneDrive, ideálně do <code>C:\NedělníChvály</code>.</li>
+<li>Spusťte <code>Vytvorit-zastupce.bat</code> – na ploše vznikne ikona.</li>
+<li>Spusťte <code>Spustit.bat</code>. Otevře se černé okno <b>základny</b> – nechte ho otevřené celou dobu. Zavřením se program vypne.</li>
+<li>Windows se zeptá na bránu firewall: zaškrtněte <b>Soukromé sítě</b> a klikněte na <b>Povolit</b>.</li>
+<li>Samo se otevře okno <b>Studia</b>. Při prvním otevření vás provede krátká prohlídka.</li>
+</ol>
+<div class="tip">Telefon zpěvačky se nepřipojí? Spusťte jednou <code>Povolit-telefon.bat</code> (zeptá se na oprávnění správce).</div>
+</section>
+
+<section id="prehled"><h2>Jak to celé funguje</h2>
+<p>Program má tři části:</p>
+<table><tr><th>Část</th><th>K čemu slouží</th></tr>
+<tr><td><b>Základna</b> (černé okno)</td><td>Běží na pozadí. Ukládá data, mluví s Planning Center, posílá obraz na projektor a TV a komunikuje s telefonem.</td></tr>
+<tr><td><b>Studio</b></td><td>Příprava: sety, písně, texty s akordy, pozadí, export.</td></tr>
+<tr><td><b>Živé promítání</b> (Chrome)</td><td>Bohoslužba: přepínání řádků, výstupy na obrazovky, telefon zpěvačky, sledování zpěvu.</td></tr></table>
+<p>Postup: ve Studiu připravíte set → kliknete na <b>Spustit bohoslužbu</b> → v Chrome spustíte výstupy a sledování zpěvu.</p>
+</section>
+
+<section id="planning"><h2>Planning Center</h2>
+<h3>Připojení (jednou)</h3>
+<ol><li>Ve Studiu záložka <b>Planning</b>.</li>
+<li>Otevřete <a href="https://api.planningcenteronline.com/oauth/applications" target="_blank" rel="noopener">api.planningcenteronline.com/oauth/applications</a>, přihlaste se.</li>
+<li><b>Personal Access Tokens → New Personal Access Token</b>, pojmenujte třeba „WhyUs PRO“.</li>
+<li>Zkopírujte <b>Application ID</b> a <b>Secret</b> do Studia a klikněte na <b>Připojit</b>. Secret se ukáže jen jednou.</li></ol>
+<div class="warn">Token nikomu neposílejte. Každý člen týmu si vytváří vlastní. Ukládá se jen do složky <code>data</code> na tomto počítači.</div>
+<h3>Import plánu</h3>
+<p>Vyberte typ bohoslužby, klikněte na plán a zkontrolujte písně. <b>Importovat jako nový set</b> vytvoří set a písně přidá do knihovny – s textem a akordy (z <i>Lyrics &amp; Chords</i>), pořadím částí, tóninou a tempem.</p>
+<p>Píseň s červeným štítkem <b>bez textu</b> nemá v Planning Center vyplněné Lyrics &amp; Chords. Doplňte text tam a importujte znovu, nebo ho vložte ve Studiu ručně.</p>
+<p>Když píseň už v knihovně je, zaškrtnutá volba <b>přepsat…</b> ji aktualizuje z Planning Center (pozadí zůstane).</p>
+</section>
+
+<section id="sety"><h2>Sety a knihovna</h2>
+<h3>Set</h3>
+<p>Seznam písní na jednu bohoslužbu. Nahoře vyberete uložený set, <b>+ Nový</b> založí set s datem nejbližší neděle, <b>Kopie</b> se hodí, když chcete minulý set jen upravit.</p>
+<p>Pořadí měníte přetažením za <b>⋮⋮</b>. Křížkem píseň ze setu odeberete (v knihovně zůstane).</p>
+<h3>Knihovna</h3>
+<p>Všechny písně na jednom místě. Hledá se v názvu, autorovi i v textu. <b>+ set</b> přidá píseň do aktuálního setu, <b>+ Nová</b> založí novou píseň.</p>
+<p>Úprava písně platí ve všech setech. <b>Smazat z knihovny</b> ji odstraní všude.</p>
+<p>Řazení <b>naposledy hrané / nejčastěji hrané / dlouho nehrané</b> vychází z toho, které písně se opravdu promítaly v živém pultu. U písně uvidíte, kolikrát a kdy naposledy se hrála.</p>
+</section>
+
+<section id="pohotovost"><h2>Pohotovost</h2>
+<p>Pohotovost je 5–10 písní, které máte „pro případ“: když se chvály protáhnou, pastor požádá o píseň navíc nebo se změní plán.</p>
+<ul><li>Ve Studiu v <b>Knihovně</b> klikněte u písně na <b>⚡</b>. Seznam pohotovosti je pak vidět pod setem (nejvýš 10 písní).</li>
+<li>V živém pultu je pohotovost vlevo pod písněmi. <b>+ další</b> zařadí píseň hned za tu, která právě hraje. <b>▶ teď</b> na ni přepne okamžitě.</li>
+<li>Pod pohotovostí je <b>hledání v celé knihovně</b> (klávesa <kbd>/</kbd>). Napište kus názvu nebo textu, <kbd>Enter</kbd> zařadí první nalezenou píseň jako další, <kbd>Esc</kbd> hledání zruší.</li>
+<li>Přidaná píseň se uloží i do setu ve Studiu, takže po bohoslužbě víte, co se opravdu hrálo.</li></ul>
+</section>
+
+<section id="tym"><h2>Sdílená knihovna týmu</h2>
+<p>Písně, sety, pozadí, pohotovost a historie hraní se mohou sdílet mezi počítači celého týmu. Používá se k tomu vlastní databáze kapely (Supabase) – nic se neukládá do osobního OneDrivu ani Google Disku.</p>
+<ul><li>Každý počítač má pořád celou knihovnu u sebe. Program tedy funguje i bez internetu a změny se dorovnají, až bude spojení.</li>
+<li>Synchronizace běží sama každou minutu a hned po každé změně. Tlačítko <b>Tým</b> nahoře ukazuje stav: zelená = srovnáno, žlutá = probíhá, červená = problém (najeďte myší pro popis).</li>
+<li>Když dva lidé upraví stejnou píseň, platí novější úprava. Zálohy v <code>data\zalohy</code> zůstávají.</li>
+<li>Nesdílí se: nahraná videa a obrázky (jsou velké), token Planning Center a nastavení obrazovek.</li></ul>
+<h3>Založení týmu (jednou za celou kapelu)</h3>
+<ol><li>Na <b>supabase.com</b> založte účet (zdarma) – nejlépe na společný e-mail kapely, ne osobní.</li>
+<li><b>New project</b>, region <b>Central EU (Frankfurt)</b>.</li>
+<li>Ve Studiu klikněte <b>Tým → Založit tým</b>, zkopírujte SQL a v Supabase ho spusťte v <b>SQL Editor → Run</b>.</li>
+<li>Z <b>Project Settings → API Keys</b> vložte <b>Project URL</b> a veřejný klíč <b>publishable</b> (u starších projektů „anon public“). Tajný klíč nikam nevkládejte.</li>
+<li>Klikněte <b>Založit tým</b> a <b>pozvánku</b> pošlete ostatním.</li></ol>
+<h3>Připojení člena týmu</h3>
+<p><b>Tým → Připojit se k týmu</b> → vložit pozvánku → <b>Připojit</b>. Hotovo. Kdo má pozvánku, může písně číst i upravovat, proto ji neposílejte veřejně.</p>
+<p><b>Pozor:</b> bezplatný projekt Supabase se uspí, když se týden nepoužívá (třeba přes prázdniny). Data se neztratí. Majitel účtu ho probudí v Supabase tlačítkem <b>Restore / Resume project</b> a do té doby program normálně funguje s místní knihovnou.</p>
+</section>
+
+<section id="text"><h2>Text a akordy</h2>
+<p>Části označte na samostatném řádku – česky i anglicky, s hranatými závorkami i bez:</p>
+<pre>[Sloka 1]   [Sloka 2]   [Předrefrén]   [Refrén]   [Bridge]
+[Předehra]  [Mezihra]   [Outro]        [Tag]
+VERSE 1     CHORUS      BRIDGE (2x)    PRE-CHORUS</pre>
+<p>Akordy můžete psát dvěma způsoby:</p>
+<pre><b>G            D</b>
+Ráno vstávám do světla        ← akordy na řádku nad textem
+
+[<b>C</b>]Zpívám ti [<b>G</b>]chválu          ← akordy přímo v textu</pre>
+<p>Každý řádek textu je jeden „slide“. Lidé akordy nevidí, kapela je má nad textem. Opakovanou část (třeba refrén) stačí napsat jednou – v pořadí ji pak uvedete vícekrát.</p>
+<div class="tip">Dlouhý řádek se na plátně sám zalomí pod sebe, velikost písma zůstává stejná.</div>
+</section>
+
+<section id="poradi"><h2>Pořadí částí</h2>
+<p>Pole <b>Pořadí</b> určuje, jak píseň hrajete. Zkratky oddělte mezerou:</p>
+<table><tr><th>Zkratka</th><th>Část</th></tr>
+<tr><td><code>P</code></td><td>Předehra (bez textu)</td></tr><tr><td><code>S1 S2 S3</code></td><td>Sloky</td></tr>
+<tr><td><code>PR</code></td><td>Předrefrén</td></tr><tr><td><code>R</code></td><td>Refrén</td></tr>
+<tr><td><code>B</code></td><td>Bridge</td></tr><tr><td><code>M</code></td><td>Mezihra (bez textu)</td></tr>
+<tr><td><code>T</code></td><td>Tag</td></tr><tr><td><code>O</code></td><td>Outro (bez textu)</td></tr></table>
+<pre>P S1 R S2 R R B B B B R R O</pre>
+<p>Pozadí se podle pořadí samo stupňuje: sloky jsou klidné, refrén živější, bridge graduje (každé opakování silněji) a refrény po bridgi jedou naplno.</p>
+</section>
+
+<section id="pozadi"><h2>Pozadí</h2>
+<p>Každé pozadí má dvě vrstvy:</p>
+<table><tr><th>Vrstva</th><th>Možnosti</th></tr>
+<tr><td><b>Pozadí</b> (co je vespod)</td><td>Popel · Provazy · Čáry · Geometrie · Sníh · Čisté plátno · Vlastní video/obrázek</td></tr>
+<tr><td><b>Světlo</b> (efekt nad tím)</td><td>Záře · Aurora · Inkoust · Světla pódia · Bez světla</td></tr></table>
+<h3>Ready</h3>
+<p>Hotová pozadí. Filtry <b>Pozadí</b> a <b>Světlo</b> zúží seznam. Kliknutím pozadí uvidíte v náhledu, <b>Použít u písně</b> ho přiřadí aktuální písni. Vlastní pozadí upravujete přímo, vestavěná přes <b>Upravit jako nové</b>.</p>
+<h3>New</h3>
+<p>Vyberete vrstvu Pozadí, Světlo, výchozí paletu barev, doladíte posuvníky a <b>Uložit do Ready</b>. Uprostřed je velký náhled a tlačítka <b>Sloka / Refrén / Bridge / Závěr</b> – uvidíte, jak se pozadí stupňuje.</p>
+<h3>Co znamenají posuvníky</h3>
+<table>
+<tr><td><b>Barva 1 / 2 / 3</b></td><td>Paleta: 1 = klid (sloky), 2 = střed, 3 = vrchol (bridge, závěr). Každá barva má R, G, B.</td></tr>
+<tr><td><b>Plátno</b></td><td>Barva podkladu. Tmavé plátno → světlý text.</td></tr>
+<tr><td><b>Síla a pohyb</b></td><td>Jak výrazné a rychlé jsou světelné efekty.</td></tr>
+<tr><td><b>Záření a kouř</b></td><td>U provazů a čar. Nad 100 % ze záře stoupá kouř.</td></tr>
+<tr><td><b>Velikost (geometrie)</b></td><td>Od 1/30 do 1/5 plochy obrazu, množství 1–5 tvarů.</td></tr>
+<tr><td><b>Barva prvků</b></td><td>Barva čar, tvarů a sněhu.</td></tr>
+<tr><td><b>Text</b></td><td>Písmo, velká písmena, velikost a barva textu.</td></tr></table>
+</section>
+
+<section id="animace"><h2>Vlastní animace</h2>
+<p>V <b>New</b> zvolte Pozadí → <b>Vlastní video / obrázek</b> → <b>Nahrát</b>. Podporované formáty: MP4, WebM, MOV, PNG, JPG, GIF, WebP. Videa běží ve smyčce bez zvuku.</p>
+<p>U uloženého pozadí můžete vybrat jiný soubor pro sloky, refrén, bridge a mezihry. Přes video jde pustit i jemný popel.</p>
+<div class="tip">Nejlépe fungují klidná, tmavší videa ve 1920×1080. Text bude světlý s tmavým okrajem.</div>
+</section>
+
+<section id="export"><h2>Export</h2>
+<p>Tlačítko <b>Export</b> ve Studiu. Soubory se ukládají do <code>data\export</code> (tlačítko <b>Otevřít složku s exporty</b>).</p>
+<table><tr><td><b>.txt</b></td><td>Pro ProPresenter a EasyWorship – jeden řádek = jeden slide, části jako Verse/Chorus.</td></tr>
+<tr><td><b>.cho</b></td><td>ChordPro s akordy (OnSong, SongBeamer, OpenLP…).</td></tr>
+<tr><td><b>.xml</b></td><td>OpenLyrics pro OpenLP.</td></tr>
+<tr><td><b>Zpěvník</b></td><td>Stránka s akordy k tisku nebo uložení do PDF.</td></tr>
+<tr><td><b>Videa pozadí</b></td><td>Smyčková MP4 1920×1080 pro jednotlivé části písně. Nahrávají se v reálném čase – nechte okno v popředí.</td></tr></table>
+</section>
+
+<section id="zive"><h2>Živé promítání</h2>
+<p>Ve Studiu <b>Spustit bohoslužbu</b> → vyberte set → otevře se Chrome s ovládáním. Tady se nic neupravuje, jen se promítá.</p>
+<ul><li>Vlevo písně setu, uprostřed řádky, vpravo náhled lidí a kapely.</li>
+<li>Kliknutím na řádek ho pošlete na plátno, šipky jdou na další/předchozí.</li>
+<li><b>Zatemnit</b> stáhne obraz do černa, <b>Skrýt text</b> nechá jen pozadí, <b>Refrén znovu</b> skočí na začátek posledního refrénu.</li>
+<li><b>Tap</b> – ťukněte párkrát do rytmu a pozadí dýchá s kapelou.</li></ul>
+</section>
+
+<section id="vystupy"><h2>Projektor a TV</h2>
+<p>V živém promítání <b>Výstupy na obrazovky</b>. Chrome se jednou zeptá na <b>správu oken</b> – povolte. Vyberte obrazovku pro lidi (projektor) a pro kapelu (TV). Okna se otevřou přes celou obrazovku a volba se zapamatuje.</p>
+<p>Ve Windows musí být obrazovky v režimu <b>Rozšířit</b>, ne Duplikovat (<kbd>Win</kbd>+<kbd>P</kbd>). TV lze připojit i bezdrátově přes <kbd>Win</kbd>+<kbd>K</kbd> (Miracast).</p>
+<p>Když prohlížeč monitory nezjistí, použijte <b>Lidé v okně</b> / <b>Kapela v okně</b>, přetáhněte okna na obrazovky a dvojklikem zapněte celou obrazovku. <b>Zavřít výstupy</b> je vypne.</p>
+<div class="tip">Obrazovku pro kapelu lze otevřít i na tabletu nebo chytré TV na stejné Wi-Fi: adresa jako u telefonu, jen místo <code>/telefon</code> napište <code>/vystup?k=kapela</code>.</div>
+</section>
+
+<section id="telefon"><h2>Telefon zpěvačky</h2>
+<ol><li>Telefon na <b>stejné Wi-Fi</b> jako počítač (mobilní data vypnout).</li>
+<li>Naskenujte QR kód z levého panelu živého promítání (nebo opište adresu).</li>
+<li>Zadejte <b>PIN</b> z panelu. Telefon si ho pamatuje.</li></ol>
+<p>Na telefonu jsou tlačítka částí aktuální písně. <b>Jedno klepnutí</b> část připraví – program přepne po dozpívání řádku. <b>Druhé klepnutí</b> přepne hned. Kapela vidí připravenou část zeleně na TV.</p>
+<h3>iPhone</h3>
+<ul><li>Otevírejte v <b>Safari</b>. V Chrome na iPhonu povolte <i>Nastavení → Soukromí → Místní síť → Chrome</i>.</li>
+<li>Varování „nezabezpečené připojení“ potvrďte (<i>Navštívit web</i>) – v místní síti je to v pořádku.</li></ul>
+<p>Nepřipojí se? Spusťte <code>Povolit-telefon.bat</code>, zkuste jinou adresu z panelu, případně na chvíli vypněte firewall antiviru (např. Avast). Síť pro hosty často zakazuje spojení mezi zařízeními.</p>
+</section>
+
+<section id="zpev"><h2>Sledování zpěvu</h2>
+<p>Program poslouchá zpěv a ukáže další řádek, jakmile dozpíváte konec aktuálního. Přeskočený řádek najde až 6 řádků dopředu a pozná i část navíc (třeba refrén místo bridge).</p>
+<h3>Nastavení zvuku</h3>
+<ol><li>Mixpult (např. Behringer Wing) připojte k PC přes USB a nainstalujte ovladač.</li>
+<li>Udělejte samostatný bus <b>jen se zpěvem</b>: pre-fader, bez reverbu a delaye, bez nástrojů.</li>
+<li>Bus pošlete na USB výstup 1 (případně 1–2).</li>
+<li>V Chrome: ikona vlevo od adresy → <b>Mikrofon</b> → vyberte zvukovou kartu mixpultu.</li>
+<li>V živém promítání <b>Sledovat zpěv</b> (<kbd>S</kbd>).</li></ol>
+<p>Pořadí rozhodování: <b>telefon zpěvačky → rozpoznaný zpěv → šipky</b>. Šipky fungují vždy.</p>
+<table><tr><td><b>Citlivost</b></td><td>Vyšší = přepne až při jistější shodě. Přepíná-li moc brzy, zvyšte; nestíhá-li, snižte.</td></tr>
+<tr><td><b>Min. doba řádku</b></td><td>Nejkratší čas mezi dvěma automatickými přepnutími.</td></tr></table>
+<div class="warn">Rozpoznávání běží přes Google a potřebuje internet. Bez internetu ovládejte šipkami nebo telefonem.</div>
+</section>
+
+<section id="klavesy"><h2>Klávesové zkratky</h2>
+<table><tr><th>Klávesa</th><th>Studio</th><th>Živé promítání</th></tr>
+<tr><td><kbd>→</kbd> <kbd>mezerník</kbd> <kbd>PgDn</kbd></td><td>další řádek v náhledu</td><td>další řádek</td></tr>
+<tr><td><kbd>←</kbd> <kbd>PgUp</kbd></td><td>předchozí řádek</td><td>předchozí řádek</td></tr>
+<tr><td><kbd>N</kbd> / <kbd>P</kbd></td><td>další / předchozí píseň</td><td>další / předchozí píseň</td></tr>
+<tr><td><kbd>B</kbd></td><td></td><td>zatemnit</td></tr>
+<tr><td><kbd>C</kbd></td><td></td><td>skrýt text</td></tr>
+<tr><td><kbd>R</kbd></td><td></td><td>refrén znovu</td></tr>
+<tr><td><kbd>S</kbd></td><td></td><td>sledovat zpěv</td></tr>
+<tr><td><kbd>T</kbd></td><td></td><td>ťukat tempo</td></tr>
+<tr><td><kbd>Esc</kbd></td><td></td><td>zrušit připravenou část</td></tr></table>
+<p>Klikátko na prezentace funguje taky (posílá PgDn/PgUp).</p>
+</section>
+
+<section id="data"><h2>Data a zálohy</h2>
+<p>Vše je ve složce <code>data</code> vedle programu: písně, sety, pozadí, nahrané animace (<code>data\media</code>), exporty a token Planning Center.</p>
+<ul><li>Každý den se sama ukládá záloha do <code>data\zalohy</code> (posledních 30 dní).</li>
+<li>Knihovna → <b>Uložit zálohu</b> stáhne vše do jednoho souboru, <b>Načíst zálohu</b> ho přidá k existujícím datům.</li>
+<li>Na jiný počítač stačí zkopírovat celou složku programu.</li></ul>
+</section>
+
+<section id="aktualizace"><h2>Aktualizace</h2>
+<p>Studio si samo kontroluje, jestli je k dispozici nová verze. Když ano, nahoře se objeví zelená lišta <b>Nová verze … – Aktualizovat</b>. Po kliknutí (a potvrzení) program stáhne nové soubory, sám se restartuje a Studio se obnoví.</p>
+<ul><li>Vaše data (písně, sety, pozadí, animace, token Planning Center) se aktualizací nemění.</li>
+<li>Předchozí verze programu se uloží do <code>data\zalohy\program-…</code>.</li>
+<li>Číslo verze vidíte vedle loga ve Studiu. Kliknutím na něj zkontrolujete aktualizace hned.</li>
+<li>Neaktualizujte během bohoslužby – živé promítání by se na chvíli odpojilo.</li></ul>
+</section>
+
+<section id="problemy"><h2>Řešení problémů</h2>
+<table>
+<tr><td><b>Studio píše „Neuloženo – běží základna?“</b></td><td>Černé okno základny bylo zavřené. Spusťte <code>Spustit.bat</code>.</td></tr>
+<tr><td><b>Po aktualizaci nevidím změny</b></td><td>Ve Studiu i v živém promítání stiskněte <kbd>Ctrl</kbd>+<kbd>R</kbd>. Změna v základně vyžaduje její restart.</td></tr>
+<tr><td><b>Šipky nereagují</b></td><td>Kurzor je v textovém poli. Klikněte jinam.</td></tr>
+<tr><td><b>Planning Center odmítá přihlášení</b></td><td>Vytvořte nový token a zadejte ho znovu (Odpojit → Připojit).</td></tr>
+<tr><td><b>Výstupy se neotevřou na celou obrazovku</b></td><td>Povolte Chromu správu oken (ikona vlevo od adresy), nebo použijte okna a dvojklik.</td></tr>
+<tr><td><b>Sledování zpěvu nereaguje</b></td><td>Povolte mikrofon v Chrome, zkontrolujte vybranou zvukovou kartu a internet, zvyšte úroveň zpěvu v busu.</td></tr>
+<tr><td><b>Přepíná moc brzy / pozdě</b></td><td>Upravte Citlivost a Min. dobu řádku.</td></tr>
+<tr><td><b>Telefon se nepřipojí</b></td><td>Viz kapitola <a href="#telefon">Telefon zpěvačky</a>.</td></tr>
+</table>
+</section>
+</main>
+</div>
+<script>
+{
+const q=document.getElementById('q'),secs=[...document.querySelectorAll('main section')];
+const orig=new Map(secs.map(s=>[s,s.innerHTML]));
+const norm=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+q.addEventListener('input',()=>{
+  const t=norm(q.value.trim());let any=false;
+  secs.forEach(s=>{s.innerHTML=orig.get(s);if(!t){s.hidden=false;any=true;return;}
+    const hit=norm(s.textContent).includes(t);s.hidden=!hit;if(hit){any=true;
+      const walk=n=>{if(n.nodeType===3){const i=norm(n.data).indexOf(t);if(i>-1&&n.parentNode.tagName!=='MARK'){const r=document.createRange();r.setStart(n,i);r.setEnd(n,i+t.length);const m=document.createElement('mark');r.surroundContents(m);}}else if(n.nodeType===1&&!/SCRIPT|STYLE|MARK/.test(n.tagName))[...n.childNodes].forEach(walk);};
+      walk(s);}});
+  document.getElementById('none').hidden=any;
+});
+document.getElementById('tour').onclick=()=>{
+  try{if(window.opener&&window.opener.__startTour){window.opener.__startTour();window.opener.focus();return;}}catch(e){}
+  location.href='/studio?tour=1';
+};
+}
+</script>
+</body>
+</html>

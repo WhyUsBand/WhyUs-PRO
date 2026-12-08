@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Výstup</title>
+<link rel="icon" href="/icon.png">
+<style>[hidden]{display:none!important}html,body{margin:0;height:100%;background:#000;overflow:hidden;cursor:none}iframe{position:fixed;inset:0;width:100%;height:100%;border:0}
+#off{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);font:14px system-ui;color:#fff;background:rgba(200,40,60,.85);padding:6px 12px;border-radius:6px;display:none}</style>
+</head>
+<body>
+<iframe id="f" title="Výstup"></iframe>
+<div id="off">Spojení se základnou přerušeno…</div>
+<script src="/shared.js"></script>
+<script>
+{
+const k=new URLSearchParams(location.search).get('k')==='kapela'?'kapela':'lide';
+document.title=k==='kapela'?'Kapela':'Lidé';
+const f=document.getElementById('f'),doc=f.contentDocument;
+doc.open();doc.write(k==='kapela'?CH.BAND_HTML:CH.STAGE_HTML);doc.close();
+let last=null;
+function apply(s){last=s;const w=f.contentWindow;try{if(k==='kapela'){if(s.b){if(w.band)w.band(s.b);else w.__init=s.b;}}else if(s.a){if(w.show)w.show(s.a);else w.__init=s.a;}}catch(e){}}
+function connect(){
+  const es=new EventSource('/api/live/stream');
+  es.addEventListener('state',e=>{document.getElementById('off').style.display='none';apply(JSON.parse(e.data));});
+  es.onerror=()=>{document.getElementById('off').style.display='block';};
+}
+connect();
+doc.addEventListener('dblclick',()=>{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{});});
+try{navigator.wakeLock&&navigator.wakeLock.request('screen').catch(()=>{});}catch(e){}
+}
+</script>
+</body>
+</html>

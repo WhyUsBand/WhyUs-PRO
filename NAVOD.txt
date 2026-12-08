@@ -1,0 +1,30 @@
+WHYUS PRO – instalace (Windows)
+====================================
+
+1) JEDNOU NAINSTALOVAT
+   - Google Chrome: https://www.google.com/chrome/
+   - Node.js verze LTS: https://nodejs.org/  (vše výchozí: Další – Další – Dokončit)
+
+2) ROZBALIT
+   - Složku NedelniChvaly rozbalte mimo OneDrive, ideálně do C:\NedelniChvaly
+     (ne do Stažených souborů ani na plochu synchronizovanou s OneDrive).
+   - Spusťte Vytvorit-zastupce.bat – na ploše se objeví ikona „WhyUs PRO“.
+
+3) SPUŠTĚNÍ
+   - Dvojklik na ikonu (nebo Spustit.bat).
+   - Otevře se černé okno základny – NECHTE HO OTEVŘENÉ, jeho zavřením se program vypne.
+   - Windows se zeptá na bránu firewall: zaškrtněte „Soukromé sítě“ → Povolit.
+   - Otevře se Studio a provede vás krátká prohlídka.
+
+4) PLANNING CENTER
+   - Každý si vytváří VLASTNÍ token (nikomu ho neposílejte):
+     Studio → záložka Planning → postup je přímo tam.
+
+5) NÁPOVĚDA
+   - Ve Studiu i v živém promítání je tlačítko „? Nápověda“ – vše podrobně,
+     včetně zapojení zvuku, telefonu zpěvačky a řešení problémů.
+   - Telefon se nepřipojí? Spusťte jednou Povolit-telefon.bat.
+
+6) DATA
+   - Vše se ukládá do složky data vedle programu (písně, sety, pozadí, animace, exporty).
+   - Zálohy se dělají samy do data\zalohy.
