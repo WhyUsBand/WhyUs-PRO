@@ -185,7 +185,8 @@ function bandState(){
 function phoneState(){
   const sg=song(),s=slides[idx],seen=[],secs=[];
   slides.forEach(x=>{if(!x.t||seen.includes(x.tk))return;seen.push(x.tk);secs.push({k:x.tk,n:secName(x.tk),ty:x.ty});});
-  return{song:sg.title,pos:si+1,count:songs.length,next:songs[si+1]?songs[si+1].title:'',sections:secs,cur:s?{k:s.tk,n:secName(s.tk),line:s.t,li:s.li+1,of:s.n}:null,cue,black,follow};
+  const ready=(DB.ready||[]).map(id=>(DB.lib||[]).find(x=>x.id===id)).filter(Boolean).map(x=>{const j=songs.findIndex(y=>y.id===x.id);return{id:x.id,t:x.title,in:j>-1?j+1:0,cur:j===si};});
+  return{song:sg.title,pos:si+1,count:songs.length,next:songs[si+1]?songs[si+1].title:'',sections:secs,cur:s?{k:s.tk,n:secName(s.tk),line:s.t,li:s.li+1,of:s.n}:null,cue,black,follow,ready};
 }
 let postT=null;
 function push(){
@@ -242,13 +243,14 @@ function addSong(id,now){
   api('/api/set/add',{json:{set:SET.id,id,pos:si+1}}).catch(()=>toast('Do setu ve Studiu se to neuložilo – v pultu píseň je.'));
   $('lq').value='';
   if(now){selectSong(si+1);toast('Hraje: '+s.title);}else{renderSongs();push();toast('Zařazeno jako další: '+s.title);}
+  $('phLast').textContent=new Date().toLocaleTimeString('cs-CZ',{hour:'2-digit',minute:'2-digit'})+' – '+(now?'hraje: ':'další: ')+s.title;
 }
 $('lq').oninput=renderSearch;
 $('lq').onkeydown=e=>{if(e.key==='Escape'){$('lq').value='';renderSearch();$('lq').blur();}else if(e.key==='Enter'){const f=$('lqRes').querySelector('button[data-a="next"]');if(f)f.click();}};
 // změny ze Studia a od týmu (knihovna, pohotovost, pozadí) – set v pultu zůstává, jak je
 setInterval(async()=>{if(!DB)return;let r;try{r=await api('/api/db/rev');}catch(e){return;}if(r.rev===DB._rev)return;
   let d;try{d=await api('/api/db');}catch(e){return;}const cur=song();DB.lib=d.lib||[];DB.ready=d.ready||[];DB.bgs=d.bgs||[];DB._rev=d._rev;
-  songs=songs.map(x=>x===cur?x:(libById(x.id)||x));renderSongs();},5000);
+  songs=songs.map(x=>x===cur?x:(libById(x.id)||x));renderSongs();push();},5000);
 function renderFlow(){
   let h='',prev=-1;const sg=song();
   h+=`<div class="sh" style="font-size:18px;margin-bottom:10px">${esc(sg.title)}<small>${built.demo?'· píseň nemá text':''}</small></div>`;
@@ -318,6 +320,7 @@ function handleCmd(c){
   else if(c.c==='cancel'){cue=null;push();what='zrušeno';}
   else if(c.c==='nsong'){nextSong();what='další píseň';}
   else if(c.c==='black'){black=!black;push();what=black?'zatemnit':'odtemnit';}
+  else if((c.c==='add'||c.c==='addnow')&&(DB.ready||[]).includes(c.a)){const s=libById(c.a);if(s){addSong(c.a,c.c==='addnow');what=(c.c==='addnow'?'hraje hned: ':'jako další: ')+s.title;}}
   $('phLast').textContent=what?`${t} – ${what}`:'';
 }
 setInterval(()=>{if(Date.now()-lastPhone>60000)$('phDot').classList.remove('on');},5000);

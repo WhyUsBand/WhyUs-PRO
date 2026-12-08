@@ -288,7 +288,7 @@ const server = http.createServer(async (req, res) => {
     if (p === '/api/live/cmd' && m === 'POST') {
       if (!local && req.headers['x-pin'] !== PIN) return send(res, 403, { ok: false });
       const c = JSON.parse((await readBody(req, 4000)).toString() || '{}');
-      const cmd = { c: String(c.c || '').replace(/[^a-z]/g, '').slice(0, 12), a: String(c.a || '').replace(/[^A-Za-z0-9]/g, '').slice(0, 8), t: Date.now() };
+      const cmd = { c: String(c.c || '').replace(/[^a-z]/g, '').slice(0, 12), a: String(c.a || '').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 40), t: Date.now() };
       broadcast('cmd', cmd); return send(res, 200, { ok: true });
     }
 

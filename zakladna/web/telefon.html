@@ -28,6 +28,13 @@ button{font:800 18px system-ui;border:0;border-radius:14px;background:#2a2a30;co
 button:active{transform:scale(.97);filter:brightness(1.25)}
 #msg{text-align:center;color:#ff8a9a;font-size:14px;min-height:20px}
 .help{color:#999;font-size:13px;text-align:center}
+#bRdy{width:100%;min-height:56px;background:#3a2f0d;color:var(--y);border:1px solid #6b5517}
+#rdy{position:fixed;inset:0;background:#0c0c0e;padding:max(12px,env(safe-area-inset-top)) 12px max(12px,env(safe-area-inset-bottom));overflow:auto;display:flex;flex-direction:column;gap:10px;z-index:5}
+#rdy h2{margin:4px 0 0;font-size:20px}
+.ri{background:#18181b;border-radius:12px;padding:10px 12px}
+.ri .t{font-weight:800;font-size:18px}.ri small{display:block;color:#999;font-size:13px;margin-top:2px}
+.ri .b{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}.ri .b button{min-height:54px;font-size:17px}
+.ri .b .nx{background:var(--y);color:#111}.ri .b .nw.sure{background:var(--f);color:#fff}
 #pinBox{position:fixed;inset:0;background:#0c0c0e;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:20px;text-align:center}
 #pinBox input{font:800 32px ui-monospace,monospace;width:180px;text-align:center;padding:10px;border-radius:10px;border:1px solid #444;background:#000;color:#fff}
 #pinBox button{padding:14px 30px;background:var(--y);color:#111}
@@ -40,7 +47,9 @@ button:active{transform:scale(.97);filter:brightness(1.25)}
 <p class="help">Klepnutím na část ji připravíte – přepne se po dozpívání řádku. Klepnutím znovu přepnete hned.</p>
 <div id="nav"><button id="prev">◀ Zpět</button><button id="next">Další ▶</button></div>
 <div id="more"><button id="nsong">Další píseň</button><button id="black">Zatemnit</button></div>
+<button id="bRdy" hidden>⚡ Pohotovost – přidat píseň</button>
 <div id="msg"></div>
+<div id="rdy" hidden><h2>⚡ Pohotovost</h2><div id="rdyL"></div><p class="help">„+ Jako další“ zařadí píseň hned za tu, která hraje. „▶ Teď“ přepne okamžitě (klepnout 2×).</p><button id="rdyX" style="min-height:60px">Zavřít</button></div>
 <div id="pinBox" hidden>
   <div>Zadejte PIN z obrazovky promítání</div>
   <input id="pin" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="PIN">
@@ -70,10 +79,17 @@ function render(){
   $('secs').innerHTML=ph.sections.map(s=>`<button data-k="${s.k}" class="${ph.cur&&ph.cur.k===s.k?'cur':''} ${ph.cue===s.k?'q':''}">${s.n}</button>`).join('');
   $('secs').querySelectorAll('button').forEach(b=>b.onclick=()=>send(ph.cue===b.dataset.k?'now':'cue',b.dataset.k));
   $('black').textContent=ph.black?'Odtemnit':'Zatemnit';
+  renderRdy();
 }
+function renderRdy(){const r=(ph&&ph.ready)||[];$('bRdy').hidden=!r.length;if($('rdy').hidden)return;
+  $('rdyL').innerHTML=r.length?r.map(x=>`<div class="ri" data-id="${x.id}"><div class="t">${x.t.replace(/[<&]/g,c=>c==='<'?'&lt;':'&amp;')}</div><small>${x.cur?'právě hraje':x.in?'už je v setu jako '+x.in+'.':'není v setu'}</small>${x.cur?'':'<div class="b"><button class="nx">+ Jako další</button><button class="nw">▶ Teď</button></div>'}</div>`).join(''):'<p class="help">Pohotovost je prázdná.</p>';
+  $('rdyL').querySelectorAll('.ri').forEach(el=>{const id=el.dataset.id,nx=el.querySelector('.nx'),nw=el.querySelector('.nw');if(!nx)return;
+    nx.onclick=()=>{send('add',id);$('rdy').hidden=true;$('msg').style.color='#b9f3c9';$('msg').textContent='Zařazeno jako další.';};
+    nw.onclick=()=>{if(!nw.classList.contains('sure')){nw.classList.add('sure');nw.textContent='Opravdu teď?';setTimeout(()=>{nw.classList.remove('sure');nw.textContent='▶ Teď';},3000);return;}send('addnow',id);$('rdy').hidden=true;};});}
+$('bRdy').onclick=()=>{$('rdy').hidden=false;renderRdy();};$('rdyX').onclick=()=>{$('rdy').hidden=true;};
 $('next').onclick=()=>send('next');$('prev').onclick=()=>send('prev');$('nsong').onclick=()=>send('nsong');$('black').onclick=()=>send('black');
 const es=new EventSource('/api/live/stream');
-es.addEventListener('state',e=>{const s=JSON.parse(e.data);ph=s.ph||null;$('msg').textContent='';render();});
+es.addEventListener('state',e=>{const s=JSON.parse(e.data);ph=s.ph||null;if($('msg').style.color)setTimeout(()=>{$('msg').textContent='';$('msg').style.color='';},2500);else $('msg').textContent='';render();});
 es.onerror=()=>{$('msg').textContent='Spojení s počítačem přerušeno…';};
 try{navigator.wakeLock&&navigator.wakeLock.request('screen').catch(()=>{});}catch(e){}
 ensure();render();
