@@ -1,0 +1,22 @@
+WhyUs PRO
+Copyright (c) 2026 WhyUsBand. Všechna práva vyhrazena. / All rights reserved.
+
+Tento software je určen výhradně pro vnitřní potřebu církve, jejíž chválící
+tým ho vyvíjí (kapela WhyUs a její členové). Bez předchozího písemného
+souhlasu držitele autorských práv je zakázáno software kopírovat, upravovat,
+šířit, prodávat nebo používat mimo tento okruh. Zveřejnění zdrojového kódu
+v tomto repozitáři neznamená udělení licence.
+
+This software is proprietary and intended solely for internal use by the
+church whose worship team develops it. No license is granted to copy, modify,
+distribute or use it elsewhere without prior written permission from the
+copyright holder. Public availability of the source code does not grant a
+license.
+
+Držitel autorských práv může software v budoucnu uvolnit pod otevřenou licencí.
+
+SOFTWARE JE POSKYTOVÁN „TAK, JAK JE“, BEZ JAKÝCHKOLI ZÁRUK.
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND.
+
+Součásti třetích stran (zakladna/qr.js) mají vlastní licence:
+viz THIRD-PARTY-NOTICES.md.

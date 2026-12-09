@@ -9,3 +9,5 @@ Instalace: viz `NAVOD.txt`. Aktualizace si program stahuje z tohoto repozitáře
 V repozitáři je jen program. Písně, sety, tokeny a nastavení zůstávají ve složce `data` na každém počítači a sem se nikdy nenahrávají.
 
 Bezpečnost: viz [SECURITY.md](SECURITY.md).
+
+Licence: software je určen jen pro vnitřní potřebu naší církve, všechna práva vyhrazena – viz [LICENSE](LICENSE).
