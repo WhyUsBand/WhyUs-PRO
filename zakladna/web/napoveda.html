@@ -54,6 +54,8 @@ mark{background:#5a4a12;color:#fff;border-radius:3px}
   <a href="#prehled">Jak to celé funguje</a>
   <a href="#planning">Planning Center</a>
   <a href="#sety">Sety a knihovna</a>
+  <a href="#kapela-tv">Obrazovka kapely a klik</a>
+  <a href="#odposlechy">Odposlechy z telefonu</a>
   <a href="#pohotovost">Pohotovost</a>
   <a href="#tym">Sdílená knihovna týmu</a>
   <a href="#text">Text a akordy</a>
@@ -117,6 +119,22 @@ mark{background:#5a4a12;color:#fff;border-radius:3px}
 <p>Všechny písně na jednom místě. Hledá se v názvu, autorovi i v textu. <b>+ set</b> přidá píseň do aktuálního setu, <b>+ Nová</b> založí novou píseň.</p>
 <p>Úprava písně platí ve všech setech. <b>Smazat z knihovny</b> ji odstraní všude.</p>
 <p>Řazení <b>naposledy hrané / nejčastěji hrané / dlouho nehrané</b> vychází z toho, které písně se opravdu promítaly v živém pultu. U písně uvidíte, kolikrát a kdy naposledy se hrála.</p>
+</section>
+
+<section id="kapela-tv"><h2>Obrazovka kapely, klik a obrazovky</h2>
+<p>V živém pultu vpravo dole je box <b>📺 Obrazovka kapely</b>. Zapínají se v něm <b>hodiny</b>, <b>stopky</b> (♪ jak dlouho běží píseň, Σ celé chvály), <b>akordy</b> a <b>ikona opakování ↻</b>, která ukazuje třeba „↻ 2/4“, když se bridge opakuje. Tlačítky <b>A− / A+</b> měníte velikost textu. Nastavení se pamatuje.</p>
+<p><b>♩ Klik</b> spustíte tlačítkem v pultu, klávesou <kbd>K</kbd> nebo z telefonu zpěvačky. Hraje v tempu písně (Tap ho upraví) a při změně písně se zastaví. Zvlášť zapnete <b>zvuk do sluchátek</b> a <b>blikání na TV kapely</b>. Pro IEM vyberte jako výstup Wing (USB) a ten kanál na pultu pošlete jen do sluchátek; případně zvolte „jen levý“ kanál.</p>
+<p>Zvuk kliku: <b>dřívka</b>, <b>hi-hat</b>, <b>kopák se snarem na první dobu</b> nebo <b>elektronický</b>. <b>Předpočítání</b> 1 nebo 2 takty – na TV kapely svítí „PŘEDPOČÍTÁNÍ“. Takt <b>4/4, 3/4 nebo 6/8</b> se bere z Planning Center (Meter), jde nastavit ve Studiu u písně a během hraní v pultu vedle tempa. U <b>6/8</b> je tempo počítané na tečkovanou čtvrťovou (2 doby v taktu) a klik hraje osminy s důrazem na 1 a 4.</p>
+<p><b>Obrazovky jedním krokem:</b> v okně <b>▶ Výstupy na obrazovky</b> jednou vyberte projektor a TV a zaškrtněte <b>Příště otevřít výstupy automaticky</b>. Při dalším spuštění bohoslužby se otevřou samy. Když se projektor jen zrcadlí, program sám přepne Windows na <b>rozšířenou plochu</b>.</p>
+</section>
+
+<section id="odposlechy"><h2>Odposlechy z telefonu (WING)</h2>
+<p>Každý z kapely si může v telefonu měnit <b>svůj</b> odposlech – jen fadery skupin (Zpěvy, Bicí, Basa…) a Celkem. Na hlavní PA ani odposlechy ostatních nesáhne.</p>
+<ol><li>Wing musí být ve <b>stejné síti</b> jako počítač s WhyUs (stejně jako pro Mixing Station). IP adresu najdete na Wingu v <i>Setup → Network</i>.</li>
+<li>V živém pultu v boxu <b>🎧 Odposlechy</b> klikněte <b>Nastavit</b>: IP, <b>Test spojení</b>, kdo má jaký <b>bus</b>, a <b>skupiny</b> s čísly kanálů (např. Bicí = 5,6,7,8). Tlačítko <b>Načíst názvy kanálů</b> ukáže, co je na kterém kanálu.</li>
+<li><b>Strop</b> (výchozí 0 dB) je maximum, nad které fader nepustí – růžová čárkovaná čára.</li>
+<li>V telefonu nahoře přepnout na <b>🎧 Můj odposlech</b>, poprvé vybrat, kdo jsem. Telefon si to pamatuje.</li></ol>
+<p>Fader skupiny posouvá všechny její kanály najednou a <b>zachovává jejich poměr</b> (který nastavil zvukař). Změny se hned ukážou i na Wingu a v Mixing Station. Zvukař může v pultu odposlechy <b>🔒 zamknout</b>.</p>
 </section>
 
 <section id="pohotovost"><h2>Pohotovost</h2>
@@ -224,7 +242,14 @@ Ráno vstávám do světla        ← akordy na řádku nad textem
 <ol><li>Telefon na <b>stejné Wi-Fi</b> jako počítač (mobilní data vypnout).</li>
 <li>Naskenujte QR kód z levého panelu živého promítání (nebo opište adresu).</li>
 <li>Zadejte <b>PIN</b> z panelu. Telefon si ho pamatuje.</li></ol>
-<p>Na telefonu jsou tlačítka částí aktuální písně. <b>Jedno klepnutí</b> část připraví – program přepne po dozpívání řádku. <b>Druhé klepnutí</b> přepne hned. Kapela vidí připravenou část zeleně na TV.</p>
+<p>Telefon je udělaný tak, aby se dal ovládat jedním okem během zpívání:</p>
+<ul><li><b>Velké tlačítko ↻</b> uprostřed: zopakuje část, která se právě zpívá – po jejím dozpívání. Tlačítko zezelená. Klepnutí znovu = zopakovat hned. <b>Zrušit</b> nahoře to vrátí.</li>
+<li><b>S1 S2 S3</b> nahoře a <b>Pre · R · B · Mezi · Outro · Tag</b> pod ↻ (jen ty části, které píseň má): klepnutí část připraví a přepne po dozpívání řádku, druhé klepnutí přepne hned.</li>
+<li><b>← / →</b> přepínají <b>písně</b> (ne řádky). Pro jistotu se klepá dvakrát („Opravdu další?“).</li>
+<li><b>▶❚❚</b> spouští a zastavuje klik. Není to nutné – vše funguje i bez něj.</li>
+<li><b>⚡</b> dole otevře pohotovost – písně na rychlé přidání do setu.</li>
+<li>Nahoře je vidět píseň, aktuální část a co je připraveno; malé tlačítko <b>Zatemnit</b> je vpravo nahoře.</li></ul>
+
 <h3>iPhone</h3>
 <ul><li>Otevírejte v <b>Safari</b>. V Chrome na iPhonu povolte <i>Nastavení → Soukromí → Místní síť → Chrome</i>.</li>
 <li>Varování „nezabezpečené připojení“ potvrďte (<i>Navštívit web</i>) – v místní síti je to v pořádku.</li></ul>

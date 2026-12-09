@@ -204,7 +204,7 @@ dialog .btns{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
       <label for="eTitle">Název</label><input id="eTitle">
       <label for="eAuthor">Autor</label><input id="eAuthor" placeholder="nepovinné">
       <label for="eKey">Tónina</label><input id="eKey" placeholder="např. G">
-      <label for="eBpm">Tempo</label><input id="eBpm" type="number" min="40" max="220">
+      <label for="eBpm">Tempo</label><div style="display:flex;gap:8px"><input id="eBpm" type="number" min="40" max="220" style="flex:1"><select id="eSig" aria-label="Takt" title="Takt (pro klik)"><option value="">4/4</option><option value="3/4">3/4</option><option value="6/8">6/8</option></select></div>
       <label for="eVar">Pozadí</label><select id="eVar"></select>
       <label for="eArr">Pořadí</label><input id="eArr" placeholder="např. P S1 R S2 R R B B R O">
     </div>
@@ -378,7 +378,7 @@ function selectSong(id){if(!byId(id))return;S.cur=id;save();renderSet();renderLi
 const swatch=b=>b.type==='media'?(b.files&&b.files.all&&b.files.all.kind==='image'?`center/cover url("${b.files.all.url}")`:'repeating-linear-gradient(45deg,#333 0 4px,#555 4px 8px)'):`linear-gradient(${css(b.pal[0])},${css(b.pal[1])},${css(b.pal[2])})`;
 const lineCount=s=>Object.values(parseSong(s.text).secs).reduce((a,x)=>a+x.lines.length,0);
 function songItem(s,i,o){const b=bgById(s.bg),nl=lineCount(s);
-  return`<div class="song${s.id===S.cur?' sel':''}" data-id="${esc(s.id)}"${o.drag?` draggable="true" data-i="${i}"`:''}>${o.drag?'<span class="hd" title="Přetáhnout">⋮⋮</span><span class="no">'+(i+1)+'</span>':''}<span class="sw" style="background:${swatch(b)}"></span><span class="tt">${esc(s.title)}${s.pco?'<span class="pill">PC</span>':''}<small>${nl?nl+' řádků':'bez textu'}${s.key?' · '+esc(s.key):''}${s.bpm?' · '+s.bpm+' BPM':''} · ${esc(b.n)}</small></span>${o.btn||''}</div>`;}
+  return`<div class="song${s.id===S.cur?' sel':''}" data-id="${esc(s.id)}"${o.drag?` draggable="true" data-i="${i}"`:''}>${o.drag?'<span class="hd" title="Přetáhnout">⋮⋮</span><span class="no">'+(i+1)+'</span>':''}<span class="sw" style="background:${swatch(b)}"></span><span class="tt">${esc(s.title)}${s.pco?'<span class="pill">PC</span>':''}<small>${nl?nl+' řádků':'bez textu'}${s.key?' · '+esc(s.key):''}${s.bpm?' · '+esc(s.bpm)+' BPM':''} · ${esc(b.n)}</small></span>${o.btn||''}</div>`;}
 function renderSet(){renderReady();
   $('setSel').innerHTML=S.sets.map(s=>`<option value="${esc(s.id)}"${s.id===S.curSet?' selected':''}>${esc(s.name)}</option>`).join('');
   const st=curSet();$('setName').value=st?st.name:'';const list=$('setList');
@@ -432,9 +432,10 @@ function renderInfo(){
   const p=song().pco;$('pcoInfo').textContent=p?'Z Planning Center'+(p.arrangement?' · aranžmá „'+p.arrangement+'“':''):'';
 }
 function fillBgSelect(){$('eVar').innerHTML=allBgs().map(b=>`<option value="${esc(b.id)}">${esc(b.n)}${b.type==='media'?' (animace)':b.id[0]==='c'?' (vlastní)':''}</option>`).join('');}
-function fillEditor(){const s=song();fillBgSelect();$('eTitle').value=s.title;$('eAuthor').value=s.author||'';$('eKey').value=s.key||'';$('eBpm').value=s.bpm||'';$('eVar').value=s.bg;$('eArr').value=s.arr||'';$('eText').value=s.text||'';$('bRemSet').disabled=setPos()<0;}
+function fillEditor(){const s=song();fillBgSelect();$('eTitle').value=s.title;$('eAuthor').value=s.author||'';$('eKey').value=s.key||'';$('eBpm').value=s.bpm||'';$('eSig').value=s.sig==='4/4'?'':(s.sig||'');$('eVar').value=s.bg;$('eArr').value=s.arr||'';$('eText').value=s.text||'';$('bRemSet').disabled=setPos()<0;}
 [['eTitle','title'],['eAuthor','author'],['eKey','key'],['eArr','arr'],['eText','text']].forEach(([id,f])=>$(id).addEventListener('input',()=>{song()[f]=$(id).value;save();renderSet();renderLib();if(f==='arr'||f==='text')rebuild(true);else{renderFlow();push();}}));
 $('eBpm').addEventListener('input',()=>{song().bpm=+$('eBpm').value||0;save();renderSet();push();});
+$('eSig').addEventListener('change',()=>{song().sig=$('eSig').value;save();});
 $('eVar').addEventListener('change',()=>{song().bg=$('eVar').value;save();renderSet();renderLib();push();});
 
 /* --- sety a knihovna --- */
@@ -616,7 +617,7 @@ const byPco=x=>S.lib.find(s=>s.pco&&s.pco.song===x.pcoSongId&&(!x.pcoArrId||s.pc
 function importPlan(conv){
   const upd=$('pcoUpd').checked,ids=[];let nNew=0,nUpd=0;
   conv.forEach(({x,s})=>{let ex=byPco(x);
-    if(ex){if(upd){Object.assign(ex,{title:s.title,author:s.author,key:s.key,bpm:s.bpm,arr:s.arr,text:s.text,pco:s.pco});nUpd++;}}
+    if(ex){if(upd){Object.assign(ex,{title:s.title,author:s.author,key:s.key,bpm:s.bpm,arr:s.arr,text:s.text,pco:s.pco});if(s.sig)ex.sig=s.sig;nUpd++;}}
     else{ex=Object.assign(newSong(s.title,BUILTIN[(S.lib.length)%7].id),s);S.lib.push(ex);nNew++;}
     ids.push(ex.id);});
   const p=pco.plan||{};const st={id:uid('set'),name:(p.dates||'Plán')+(p.title?' – '+p.title:''),ids,pcoPlan:p.id};S.sets.push(st);S.curSet=st.id;

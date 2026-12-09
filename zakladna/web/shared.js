@@ -222,6 +222,8 @@ function ENGINE() {
   addEventListener('resize', rs); rs(); requestAnimationFrame(frame);
   if (window.__init) window.show(window.__init);
 }
+// CSP: vložené skripty v náhledech musí nést stejný jednorázový klíč (nonce) jako stránka
+const NONCE = (document.currentScript && document.currentScript.nonce) || '';
 const FONT_LINK = '<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;800&family=Manrope:wght@600;800&family=Playfair+Display:wght@700&family=Oswald:wght@600&display=swap" rel="stylesheet">';
 const STAGE_HTML = `<!DOCTYPE html><html lang="cs"><head><meta charset="utf-8"><title>Lidé</title>${FONT_LINK}
 <style>html,body{margin:0;height:100%;background:#000;overflow:hidden;cursor:none}
@@ -235,25 +237,47 @@ const STAGE_HTML = `<!DOCTYPE html><html lang="cs"><head><meta charset="utf-8"><
 #h{position:fixed;top:12px;left:50%;transform:translateX(-50%);font:14px system-ui;color:#fff;background:rgba(0,0,0,.45);padding:6px 12px;border-radius:6px;transition:opacity 1s}
 @media (prefers-reduced-motion:reduce){.ln{transition:opacity .2s!important;filter:none!important;transform:none!important}}
 </style></head><body><div id="m"></div><canvas id="cv"></canvas><div id="t"></div><div id="h">Lidé · dvojklik = celá obrazovka</div>
-<script>document.ondblclick=()=>{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{})};setTimeout(()=>{const h=document.getElementById('h');if(h)h.style.opacity=0},3500);(${ENGINE.toString()})();<\/script></body></html>`;
+<script nonce="${NONCE}">document.ondblclick=()=>{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{})};setTimeout(()=>{const h=document.getElementById('h');if(h)h.style.opacity=0},3500);(${ENGINE.toString()})();<\/script></body></html>`;
 
 /* ======================= OBRAZOVKA PRO KAPELU ======================= */
 function BANDENG() {
   const $ = id => document.getElementById(id);
-  function fit(el, maxVh, chars) { const W = innerWidth, H = innerHeight; const px = Math.min(H * maxVh / 100, (W * .94) / (Math.max(chars, 8) * .6)); el.style.fontSize = px + 'px'; }
+  const mmss = ms => { ms = Math.max(0, ms); const t = Math.floor(ms / 1000), h = Math.floor(t / 3600), m = Math.floor(t / 60) % 60, s = t % 60; return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(s).padStart(2, '0'); };
+  function fit(el, maxVh, chars, k) { const W = innerWidth, H = innerHeight; const px = Math.min(H * maxVh * k / 100, (W * .94) / (Math.max(chars, 8) * .6)); el.style.fontSize = px + 'px'; }
   let lastD = null;
   function render(d) {
-    lastD = d;
-    $('ti').textContent = d.title || ''; $('mt').textContent = [d.key ? 'Tónina ' + d.key : '', d.bpm ? d.bpm + ' BPM' : ''].filter(Boolean).join('   ');
+    lastD = d; const o = d.opt || {}, k = Math.max(.6, Math.min(1.6, +o.size || 1));
+    $('ti').textContent = d.title || ''; $('mt').textContent = [d.key ? 'Tónina ' + d.key : '', d.bpm ? d.bpm + ' BPM' : '', d.sig && d.sig !== '4/4' ? d.sig : ''].filter(Boolean).join('   ');
     $('sec').textContent = d.sec || ''; $('sec').style.background = d.secCol || '#f6c650'; $('sec').style.display = d.sec ? '' : 'none';
+    $('rep').textContent = d.rep || ''; $('rep').style.display = d.rep && o.rep !== false ? '' : 'none';
     $('pos').textContent = d.pos || ''; $('cue').textContent = d.cue ? '→ ' + d.cue : ''; $('cue').style.display = d.cue ? '' : 'none';
     const big = $('big'), cur = $('cur'), nx = $('nx');
     big.textContent = d.blank || ''; big.style.display = d.blank ? '' : 'none';
-    const put = (el, l, vh) => { if (!l) { el.style.display = 'none'; return; } el.style.display = ''; el.querySelector('.c').textContent = l.c || ''; el.querySelector('.c').style.display = l.c ? '' : 'none'; el.querySelector('.l').textContent = l.l; fit(el, vh, Math.max((l.c || '').length, l.l.length)); };
+    const chords = o.chords !== false;
+    const put = (el, l, vh) => { if (!l) { el.style.display = 'none'; return; } el.style.display = ''; const c = chords ? l.c || '' : ''; el.querySelector('.c').textContent = c; el.querySelector('.c').style.display = c ? '' : 'none'; el.querySelector('.l').textContent = l.l; fit(el, vh, Math.max(c.length, l.l.length), k); };
     put(cur, d.cur, 10.5); put(nx, d.next, 6);
-    $('nsec').textContent = d.nextSec ? 'Další: ' + d.nextSec : ''; $('nsong').textContent = d.nextSong ? 'Další píseň: ' + d.nextSong : '';
+    $('nsec').textContent = d.nextSec ? 'Další: ' + (o.rep === false ? d.nextSec.replace(/\s*↻.*$/, '') : d.nextSec) : ''; $('nsong').textContent = d.nextSong ? 'Další píseň: ' + d.nextSong : '';
     document.body.classList.toggle('black', !!d.black);
+    tick();
   }
+  function tick() {
+    const d = lastD; if (!d) return; const o = d.opt || {}, now = Date.now(), parts = [];
+    if (o.timer !== false && d.t0Song) parts.push('<span title="Píseň">♪ ' + mmss(now - d.t0Song) + '</span>');
+    if (o.timer !== false && d.t0All) parts.push('<span title="Celkem">Σ ' + mmss(now - d.t0All) + '</span>');
+    if (o.clock !== false) parts.push('<b>' + new Date().toLocaleTimeString('cs-CZ', { hour: '2-digit', minute: '2-digit' }) + '</b>');
+    const h = parts.join(''); if ($('clk').innerHTML !== h) $('clk').innerHTML = h;
+  }
+  setInterval(tick, 500);
+  let dots = [...document.querySelectorAll('#beat i')];
+  (function beat() {
+    const d = lastD, c = d && d.click, show = !!(c && c.on && (d.opt || {}).vclick !== false && c.per);
+    $('beat').style.display = show ? '' : 'none';
+    if (show) { const per = c.per, bpb = c.bpb || 4, t = Date.now() - c.epoch, n = Math.floor(t / per), ph = t / per - n, abs = (c.n0 || 0) + n, b = ((abs % bpb) + bpb) % bpb, on = t >= 0 && ph < .3, ci = abs < (c.ci || 0);
+      if ($('beat').dataset.n != bpb) { $('beat').dataset.n = bpb; $('beat').innerHTML = '<i></i>'.repeat(bpb); dots = [...$('beat').querySelectorAll('i')]; }
+      $('beat').classList.toggle('ci', ci); $('cin').textContent = ci ? 'PŘEDPOČÍTÁNÍ ' + (Math.floor(abs / bpb) + 1) + '/' + Math.ceil((c.ci || 0) / bpb) : '';
+      dots.forEach((el, i) => { el.className = (t >= 0 && i === b ? (on ? 'on' : 'was') : '') + (i === 0 ? ' one' : '') + (bpb === 6 && i === 3 ? ' mid' : ''); }); } else $('cin').textContent = '';
+    requestAnimationFrame(beat);
+  })();
   window.band = render; addEventListener('resize', () => lastD && render(lastD));
   if (window.__init) render(window.__init);
 }
@@ -274,12 +298,19 @@ const BAND_HTML = `<!DOCTYPE html><html lang="cs"><head><meta charset="utf-8"><t
 #nsong{color:#f6c650}
 body.black #main{opacity:.25}
 #h{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);font:16px system-ui;color:#fff;background:#222;padding:8px 14px;border-radius:6px;transition:opacity 1s}
+#rep{color:#111;background:#9ad7ff;padding:.4vh 1.2vw;border-radius:.6vh}
+#clk{display:flex;gap:2.4vw;color:#aaa}#clk b{color:#fff}
+#beat{position:fixed;top:9.2vh;left:3vw;right:3vw;display:flex;gap:1vw}
+#beat i{flex:1;height:1.4vh;border-radius:1vh;background:#1c1c1f;transition:background .06s}
+#beat i.on{background:#f6c650;box-shadow:0 0 2vh #f6c650}#beat i.one.on{background:#ff4fb4;box-shadow:0 0 2vh #ff4fb4}#beat i.mid.on{background:#ffb36b}#beat i.was{background:#3a3220}
+#beat.ci i.on{background:#fff;box-shadow:0 0 2vh #fff}#cin{position:fixed;top:11.4vh;left:0;right:0;text-align:center;font-weight:800;font-size:3vh;color:#fff;letter-spacing:.1em}
 </style></head><body>
-<div id="top"><span id="ti"></span><span id="mt"></span><span id="cue"></span><span id="sec"></span><span id="pos"></span></div>
+<div id="top"><span id="ti"></span><span id="mt"></span><span id="cue"></span><span id="sec"></span><span id="rep"></span><span id="pos"></span></div>
+<div id="beat" style="display:none"><i></i><i></i><i></i><i></i></div><div id="cin"></div>
 <div id="main"><div id="big"></div><div id="cur" class="blk"><div class="c"></div><div class="l"></div></div><div id="nx" class="blk"><div class="c"></div><div class="l"></div></div></div>
-<div id="bot"><span id="nsec"></span><span id="nsong"></span></div>
+<div id="bot"><span id="nsec"></span><span id="clk"></span><span id="nsong"></span></div>
 <div id="h">Kapela · dvojklik = celá obrazovka</div>
-<script>document.ondblclick=()=>{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{})};setTimeout(()=>{const h=document.getElementById('h');if(h)h.style.opacity=0},3500);(${BANDENG.toString()})();<\/script></body></html>`;
+<script nonce="${NONCE}">document.ondblclick=()=>{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{})};setTimeout(()=>{const h=document.getElementById('h');if(h)h.style.opacity=0},3500);(${BANDENG.toString()})();<\/script></body></html>`;
 
 /* ======================= POZADÍ ======================= */
 const BUILTIN = [
@@ -419,7 +450,8 @@ function pcoToSong(x) {
   const text = (x.chart && x.chart.trim()) ? x.chart : (x.lyrics || '');
   const p = parseSong(text);
   const toks = (x.sequence || []).map(s => secKey(s)).filter(Boolean).map(t => t === 'S' ? 'S1' : t).map(t => resolveTok(t, p.secs));
-  return { title: x.title, author: x.author || '', key: x.key || '', bpm: x.bpm || 0, arr: toks.join(' '), text, pco: { song: x.pcoSongId, arr: x.pcoArrId, arrangement: x.arrangement || '' } };
+  const mt = String(x.meter || '').replace(/\s/g, ''), sig = mt === '3/4' ? '3/4' : /^(6|12)\/8$/.test(mt) ? '6/8' : mt ? '4/4' : '';
+  return { title: x.title, author: x.author || '', key: x.key || '', bpm: x.bpm || 0, sig, arr: toks.join(' '), text, pco: { song: x.pcoSongId, arr: x.pcoArrId, arrangement: x.arrangement || '' } };
 }
 
 /* ======================= EXPORT ======================= */
@@ -446,7 +478,7 @@ function toBook(list) {
   const body = list.map((sg, n) => { const { p, defined, toks } = songParts(sg);
     return `<section><h1>${n + 1}. ${esc(sg.title)}</h1><p class="m">${[sg.author, sg.key ? 'Tónina ' + sg.key : '', sg.bpm ? sg.bpm + ' BPM' : ''].filter(Boolean).map(esc).join(' · ')}</p>${toks.length ? `<p class="m">Pořadí: ${esc(toks.map(secName).join(' → '))}</p>` : ''}` +
       defined.map(k => `<h2>${esc(secName(k))}</h2><pre>${p.secs[k].lines.map(l => { const c = chordLine(l.ch); return (c ? `<b>${esc(c)}</b>\n` : '') + esc(l.t); }).join('\n')}</pre>`).join('') + '</section>'; }).join('');
-  return `<!DOCTYPE html><html lang="cs"><head><meta charset="utf-8"><title>Zpěvník</title><style>body{font:14px/1.4 Arial,sans-serif;margin:16mm}section{page-break-after:always}h1{font-size:22px;margin:0 0 4px}h2{font-size:13px;margin:14px 0 2px;text-transform:uppercase;color:#555}.m{margin:0;color:#555}pre{font:14px/1.35 Consolas,"Courier New",monospace;margin:0}pre b{color:#b0006b}</style></head><body>${body}<script>window.onload=()=>window.print()<\/script></body></html>`; }
+  return `<!DOCTYPE html><html lang="cs"><head><meta charset="utf-8"><title>Zpěvník</title><style>body{font:14px/1.4 Arial,sans-serif;margin:16mm}section{page-break-after:always}h1{font-size:22px;margin:0 0 4px}h2{font-size:13px;margin:14px 0 2px;text-transform:uppercase;color:#555}.m{margin:0;color:#555}pre{font:14px/1.35 Consolas,"Courier New",monospace;margin:0}pre b{color:#b0006b}</style></head><body>${body}<script nonce="${NONCE}">window.onload=()=>window.print()<\/script></body></html>`; }
 
 G.CH = { ENGINE, BANDENG, STAGE_HTML, BAND_HTML, BUILTIN, MODES, BASES, BP_DEFAULT, LIGHTS, baseOf, lightOf, bgState, secMediaKey, CHORD, strip, esc, secKey, TYPE, secName, SECCOL, parseSong, chordLine, buildSlides, resolveTok, pcoToSong,
   safeName, toTxt, toCho, toXml, toBook, songParts };

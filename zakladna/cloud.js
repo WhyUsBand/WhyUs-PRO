@@ -117,7 +117,7 @@ async function sync({ cfg, db, meta, history, now = Date.now() }) {
   for (const [k, t] of Object.entries(meta.del)) if (!R.has(k) && !local.has(k)) { const [kind, id] = k.split(/:(.*)/s); out.push.push({ kind, id, data: null, t, del: true }); }
 
   // historie hraní: sjednocení dat
-  const H = out.history, remoteH = new Map(rows.filter(r => r.kind === 'hist' && !r.del).map(r => [r.id, (r.data && r.data.d) || []]));
+  const H = out.history, remoteH = new Map(rows.filter(r => r.kind === 'hist' && !r.del && IDRE.test(String(r.id)) && r.id !== '__proto__').map(r => [r.id, ((r.data && Array.isArray(r.data.d)) ? r.data.d : []).filter(d => typeof d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d))]));
   for (const id of new Set([...Object.keys(H), ...remoteH.keys()])) {
     const mine = H[id] || [], theirs = remoteH.get(id) || [];
     const all = [...new Set([...mine, ...theirs])].sort().slice(-60), key = a => [...new Set(a)].sort().slice(-60).join(',');
@@ -128,9 +128,33 @@ async function sync({ cfg, db, meta, history, now = Date.now() }) {
   if (out.push.length) { await cl.put(out.push); out.pushed = out.push.filter(r => r.kind !== 'hist').length; }
   return out;
 }
+// Data od týmu nikdy nepouštíme do programu bez kontroly: jiné typy, HTML značky a obří texty se odfiltrují.
+const IDRE = /^[A-Za-z0-9_-]{1,80}$/;
+const NUM = new Set(['bpm', 'size', 'glowY', 'eMul', 'dMul', 'vi']);
+function scrub(v, key, depth, keepText) {
+  if (depth > 6) return undefined;
+  if (typeof v === 'string') return keepText ? v.slice(0, 100000) : v.replace(/[<>"`]/g, '').slice(0, 2000);
+  if (typeof v === 'number') return isFinite(v) ? v : 0;
+  if (typeof v === 'boolean' || v === null) return v;
+  if (Array.isArray(v)) return v.slice(0, 500).map(x => scrub(x, key, depth + 1, false)).filter(x => x !== undefined);
+  if (typeof v === 'object') { const o = {}; for (const [k, x] of Object.entries(v).slice(0, 200)) { if (k === '__proto__' || k === 'constructor' || k === 'prototype' || !/^[\w$-]{1,40}$/.test(k)) continue; const y = scrub(x, k, depth + 1, false); if (y !== undefined) o[k] = NUM.has(k) ? (+y || 0) : y; } return o; }
+  return undefined;
+}
+function clean(kind, d, id) {
+  if (!d || typeof d !== 'object' || Array.isArray(d)) return null;
+  if (kind === 'ready') return { id: 'main', ids: (Array.isArray(d.ids) ? d.ids : []).filter(x => typeof x === 'string' && IDRE.test(x)).slice(0, 10) };
+  if (!IDRE.test(String(id)) || d.id !== id) return null;
+  const o = scrub(d, '', 0, false);
+  if (kind === 'song') { o.text = typeof d.text === 'string' ? d.text.slice(0, 100000) : ''; o.title = String(o.title || 'Píseň'); }
+  if (kind === 'set') o.ids = (Array.isArray(d.ids) ? d.ids : []).filter(x => typeof x === 'string' && IDRE.test(x)).slice(0, 200);
+  if (kind === 'bg') { for (const k of ['pal']) if (o[k]) o[k] = (Array.isArray(o[k]) ? o[k] : []).slice(0, 3).map(c => (Array.isArray(c) ? c : [0, 0, 0]).slice(0, 3).map(n => Math.max(0, Math.min(255, Math.round(+n || 0)))));
+    for (const k of ['bg', 'dustCol', 'elCol', 'ink']) if (Array.isArray(o[k])) o[k] = o[k].slice(0, 3).map(n => Math.max(0, Math.min(255, Math.round(+n || 0))));
+    if (o.bp && typeof o.bp === 'object') for (const [k, v] of Object.entries(o.bp)) if (typeof v === 'string' && k !== 'gShape') o.bp[k] = +v || 0; }
+  return o;
+}
 function removeLocal(D, L) { if (L.kind === 'ready') D.ready = []; else D[L.col] = D[L.col].filter(x => x.id !== L.it.id); if (L.kind === 'song') (D.sets || []).forEach(s => s.ids = (s.ids || []).filter(x => x !== L.it.id)); }
-function addLocal(D, r) { if (r.kind === 'ready') { D.ready = (r.data && r.data.ids) || []; return; } D[KINDS[r.kind]].push(r.data); }
-function replaceLocal(D, L, r) { if (L.kind === 'ready') { D.ready = (r.data && r.data.ids) || []; return; } const i = D[L.col].findIndex(x => x.id === L.it.id); if (i > -1) D[L.col][i] = r.data; }
+function addLocal(D, r) { const c = clean(r.kind, r.data, r.id); if (!c) return; if (r.kind === 'ready') { D.ready = c.ids; return; } D[KINDS[r.kind]].push(c); }
+function replaceLocal(D, L, r) { const c = clean(L.kind, r.data, r.id); if (!c) return; if (L.kind === 'ready') { D.ready = c.ids; return; } const i = D[L.col].findIndex(x => x.id === L.it.id); if (i > -1) D[L.col][i] = c; }
 
 // Rozdíl dvou verzí databáze → které položky se změnily / zmizely (pro časy změn)
 function diff(prev, next) {
@@ -166,4 +190,4 @@ function merge3(base, mine, theirs) {
   return res;
 }
 
-module.exports = { SQL, sync, diff, merge3, makeInvite, readInvite, newCode, normUrl, client, hOf };
+module.exports = { clean, SQL, sync, diff, merge3, makeInvite, readInvite, newCode, normUrl, client, hOf };

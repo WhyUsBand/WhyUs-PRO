@@ -3,53 +3,99 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#0c0c0e">
+<meta name="theme-color" content="#000000">
 <title>Telefon – WhyUs PRO</title>
 <link rel="icon" href="/icon.png">
 <style>[hidden]{display:none!important}
-:root{--y:#f6c650;--f:#d42e96;--ok:#46c26a}
+:root{--y:#f6c650;--f:#d42e96;--ok:#46c26a;--ln:#fff}
 *{box-sizing:border-box;min-width:0}
-html,body{margin:0;min-height:100%;background:#0c0c0e;color:#eee;font:16px/1.4 system-ui,"Segoe UI",sans-serif;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
-body{display:flex;flex-direction:column;min-height:100vh;padding:max(12px,env(safe-area-inset-top)) 12px max(12px,env(safe-area-inset-bottom));gap:10px}
-#info{padding:10px 12px;background:#18181b;border-radius:12px}
-#song{color:#bbb;font-size:14px;display:flex;justify-content:space-between;gap:8px}
-#sec{display:inline-block;margin-top:6px;padding:2px 10px;border-radius:6px;background:var(--y);color:#111;font-weight:800;font-size:14px;text-transform:uppercase}
-#line{font-weight:800;font-size:19px;margin-top:6px;min-height:26px}
-#cue{display:none;padding:10px 12px;border-radius:12px;background:#173d22;color:#b9f3c9;font-weight:700}
-#secs{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-#secs button{min-height:64px;font-size:19px}
-#secs button.cur{outline:3px solid var(--y)}
-#secs button.q{background:var(--ok);color:#06210f}
-#nav{display:grid;grid-template-columns:1fr 2fr;gap:10px}
-#nav button{min-height:70px;font-size:22px}
-#next{background:var(--y);color:#111}
-#more{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-button{font:800 18px system-ui;border:0;border-radius:14px;background:#2a2a30;color:#eee;touch-action:manipulation;padding:8px}
-button:active{transform:scale(.97);filter:brightness(1.25)}
-#msg{text-align:center;color:#ff8a9a;font-size:14px;min-height:20px}
+html,body{margin:0;height:100%;background:#000;color:#fff;font:16px/1.3 system-ui,"Segoe UI",sans-serif;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
+body{display:flex;flex-direction:column;min-height:100%;padding:max(10px,env(safe-area-inset-top)) 14px max(12px,env(safe-area-inset-bottom));gap:12px}
+button{font:800 22px system-ui,sans-serif;color:#fff;background:#000;border:3px solid var(--ln);border-radius:4px;touch-action:manipulation;padding:4px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;transition:background .12s,color .12s,border-color .12s}
+button:active{transform:scale(.96);background:#222}
+button small{font:600 11px system-ui;opacity:.75;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+button.cur{border-color:var(--y);color:var(--y)}
+button.q{background:var(--ok);border-color:var(--ok);color:#03190a}
+button.sure{background:var(--f);border-color:var(--f)}
+/* stav */
+#st{display:flex;align-items:center;gap:10px;padding:2px 2px 0}
+#st .i{flex:1;overflow:hidden}
+#stSong{font-size:13px;color:#aaa;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#stSec{font-weight:800;font-size:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#stSec .q{color:var(--ok)}
+#black{font-size:12px;padding:6px 10px;border-width:2px;flex:none;min-height:40px}
+#black.on{background:#fff;color:#000}
+#cancel{font-size:12px;padding:6px 10px;border-width:2px;flex:none;min-height:40px;border-color:var(--ok);color:var(--ok)}
+/* části */
+.row{display:grid;gap:12px;grid-auto-rows:minmax(64px,1fr)}
+.row button{font-size:clamp(22px,8vw,40px)}
+#rep{flex:1.6;min-height:150px;border-width:7px;align-self:center;width:min(62vw,52vh);aspect-ratio:1/1;max-height:100%}
+#rep svg{width:72%;height:auto}
+#rep.q{background:var(--ok);border-color:var(--ok)}#rep.q svg path{fill:#03190a}
+#repL{font:700 12px system-ui;opacity:.8}
+#mid{flex:1.6;display:flex;align-items:center;justify-content:center;min-height:0}
+#nav{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;grid-auto-rows:minmax(72px,1fr)}
+#nav svg{height:38px;width:auto}
+#click.on{background:var(--y);border-color:var(--y);color:#111}#click.on svg *{fill:#111}
+#bRdy{min-height:72px;flex-direction:row;gap:10px}
+#bRdy svg{height:44px;width:auto}
+#msg{text-align:center;color:#ff8a9a;font-size:13px;min-height:16px;margin-top:-6px}
+/* pohotovost */
+#rdy{position:fixed;inset:0;background:#000;padding:max(12px,env(safe-area-inset-top)) 14px max(12px,env(safe-area-inset-bottom));overflow:auto;display:flex;flex-direction:column;gap:10px;z-index:5}
+#rdy h2{margin:4px 0 0;font-size:22px;color:var(--y)}
+.ri{border:2px solid #444;border-radius:4px;padding:10px 12px}
+.ri .t{font-weight:800;font-size:19px}.ri .s{display:block;color:#999;font-size:13px;margin-top:2px}
+.ri .b{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}.ri .b button{min-height:54px;font-size:17px;border-width:2px}
+.ri .b .nx{background:var(--y);border-color:var(--y);color:#111}
 .help{color:#999;font-size:13px;text-align:center}
-#bRdy{width:100%;min-height:56px;background:#3a2f0d;color:var(--y);border:1px solid #6b5517}
-#rdy{position:fixed;inset:0;background:#0c0c0e;padding:max(12px,env(safe-area-inset-top)) 12px max(12px,env(safe-area-inset-bottom));overflow:auto;display:flex;flex-direction:column;gap:10px;z-index:5}
-#rdy h2{margin:4px 0 0;font-size:20px}
-.ri{background:#18181b;border-radius:12px;padding:10px 12px}
-.ri .t{font-weight:800;font-size:18px}.ri small{display:block;color:#999;font-size:13px;margin-top:2px}
-.ri .b{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}.ri .b button{min-height:54px;font-size:17px}
-.ri .b .nx{background:var(--y);color:#111}.ri .b .nw.sure{background:var(--f);color:#fff}
-#pinBox{position:fixed;inset:0;background:#0c0c0e;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:20px;text-align:center}
-#pinBox input{font:800 32px ui-monospace,monospace;width:180px;text-align:center;padding:10px;border-radius:10px;border:1px solid #444;background:#000;color:#fff}
-#pinBox button{padding:14px 30px;background:var(--y);color:#111}
+#tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#tabs button{font-size:15px;min-height:40px;border-width:2px;border-color:#444;color:#aaa;flex-direction:row;gap:6px}
+#tabs button.on{border-color:#fff;color:#fff;background:#1a1a1a}
+#proj,#mon{display:flex;flex-direction:column;gap:12px;flex:1;min-height:0}
+#monWho{display:flex;align-items:center;gap:10px}#monWho b{flex:1;font-size:18px}
+#monWho button{font-size:12px;padding:6px 10px;border-width:2px;min-height:38px}
+#pick{display:grid;gap:10px}#pick button{min-height:64px;font-size:20px}
+#fad{flex:1;display:grid;gap:8px;min-height:320px}
+.fd{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0}
+.fd .v{font:700 13px ui-monospace,monospace;color:#ddd;min-height:16px}
+.fd .tr{position:relative;flex:1;width:100%;max-width:64px;border:2px solid #555;border-radius:4px;touch-action:none;background:repeating-linear-gradient(to top,#000 0 9.5%,#1b1b1b 9.5% 10%)}
+.fd .fill{position:absolute;left:0;right:0;bottom:0;background:#2b2b2b}
+.fd .th{position:absolute;left:-3px;right:-3px;height:34px;background:#fff;border-radius:3px;box-shadow:0 0 0 2px #000 inset}
+.fd .th::after{content:"";position:absolute;left:6px;right:6px;top:15px;height:3px;background:#000}
+.fd.m .th{background:var(--y)}
+.fd .n{font-weight:800;font-size:12px;text-align:center;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fd .cap{position:absolute;left:0;right:0;border-top:2px dashed #d42e96;pointer-events:none}
+#monMsg{text-align:center;font-size:13px;color:#999;min-height:16px}
+#pinBox{position:fixed;inset:0;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:20px;text-align:center;z-index:9}
+#pinBox input{font:800 32px ui-monospace,monospace;width:180px;text-align:center;padding:10px;border-radius:4px;border:3px solid #fff;background:#000;color:#fff}
+#pinBox button{padding:14px 30px;background:var(--y);border-color:var(--y);color:#111}
 </style>
 </head>
 <body>
-<div id="info"><div id="song"><span id="title">Připojuji…</span><span id="pos"></span></div><span id="sec" hidden></span><div id="line"></div></div>
-<div id="cue"></div>
-<div id="secs"></div>
-<p class="help">Klepnutím na část ji připravíte – přepne se po dozpívání řádku. Klepnutím znovu přepnete hned.</p>
-<div id="nav"><button id="prev">◀ Zpět</button><button id="next">Další ▶</button></div>
-<div id="more"><button id="nsong">Další píseň</button><button id="black">Zatemnit</button></div>
-<button id="bRdy" hidden>⚡ Pohotovost – přidat píseň</button>
+<div id="tabs" hidden><button id="tP" class="on">Projekce</button><button id="tM">🎧 Můj odposlech</button></div>
+<div id="proj">
+<div id="st"><div class="i"><div id="stSong">Připojuji…</div><div id="stSec"></div></div><button id="cancel" hidden>Zrušit</button><button id="black">Zatemnit</button></div>
+<div class="row" id="verses"></div>
+<div id="mid"><button id="rep" aria-label="Opakovat část">
+  <svg viewBox="0 0 100 80" aria-hidden="true"><path fill="#fff" d="M18 52V30c0-11 8-19 19-19h38V2l20 15-20 15V22H37c-5 0-8 3-8 8v22zM82 28v22c0 11-8 19-19 19H25v9L5 63l20-15v10h38c5 0 8-3 8-8V28z"/></svg>
+  <span id="repL">opakovat část</span></button></div>
+<div class="row" id="others"></div>
+<div id="nav">
+  <button id="psong" aria-label="Předchozí píseň"><svg viewBox="0 0 60 40" aria-hidden="true"><path fill="#fff" d="M0 20 22 0v13h38v14H22v13z"/></svg><small id="pName"></small></button>
+  <button id="click" aria-label="Klik"><svg viewBox="0 0 60 40" aria-hidden="true"><path fill="#fff" d="M2 4l24 16L2 36zM34 4h9v32h-9zM49 4h9v32h-9z"/></svg><small>klik</small></button>
+  <button id="nsong" aria-label="Další píseň"><svg viewBox="0 0 60 40" aria-hidden="true"><path fill="#fff" d="M60 20 38 0v13H0v14h38v13z"/></svg><small id="nName"></small></button>
+</div>
+<button id="bRdy" aria-label="Pohotovost"><svg viewBox="0 0 40 60" aria-hidden="true"><path fill="#f6c650" d="M26 0 4 34h14L10 60l28-38H22z"/></svg></button>
 <div id="msg"></div>
-<div id="rdy" hidden><h2>⚡ Pohotovost</h2><div id="rdyL"></div><p class="help">„+ Jako další“ zařadí píseň hned za tu, která hraje. „▶ Teď“ přepne okamžitě (klepnout 2×).</p><button id="rdyX" style="min-height:60px">Zavřít</button></div>
+</div>
+<div id="mon" hidden>
+  <div id="monWho"><b id="monName"></b><button id="monChg">Změnit</button></div>
+  <div id="pick" hidden></div>
+  <div id="fad"></div>
+  <div id="monMsg"></div>
+</div>
+
+<div id="rdy" hidden><h2>⚡ Pohotovost</h2><div id="rdyL"></div><p class="help">„+ Jako další“ zařadí píseň hned za tu, která hraje. „▶ Teď“ přepne okamžitě (klepnout 2×).</p><button id="rdyX" style="min-height:64px">Zavřít</button></div>
 <div id="pinBox" hidden>
   <div>Zadejte PIN z obrazovky promítání</div>
   <input id="pin" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="PIN">
@@ -59,40 +105,99 @@ button:active{transform:scale(.97);filter:brightness(1.25)}
 <script>
 {
 const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 let pin='';try{pin=localStorage.getItem('chvaly-pin')||'';}catch(e){}
-async function check(p){try{const r=await fetch('/api/pin',{headers:{'X-Pin':p},cache:'no-store'});return (await r.json()).ok;}catch(e){return false;}}
+let blocked=false;async function check(p){try{const r=await fetch('/api/pin',{headers:{'X-Pin':p},cache:'no-store'});const j=await r.json();blocked=!!j.blocked;return j.ok;}catch(e){return false;}}
 async function ensure(){if(pin&&await check(pin)){$('pinBox').hidden=true;return;}$('pinBox').hidden=false;$('pin').focus();}
-$('pinOk').onclick=async()=>{const p=$('pin').value.trim();if(await check(p)){pin=p;try{localStorage.setItem('chvaly-pin',p);}catch(e){}$('pinBox').hidden=true;$('pinErr').textContent='';}else $('pinErr').textContent='Špatný PIN';};
+$('pinOk').onclick=async()=>{const p=$('pin').value.trim();if(await check(p)){pin=p;try{localStorage.setItem('chvaly-pin',p);}catch(e){}$('pinBox').hidden=true;$('pinErr').textContent='';if(typeof monInit==='function')monInit();}else $('pinErr').textContent=blocked?'Příliš mnoho pokusů. Zkuste to za 10 minut.':'Špatný PIN';};
 async function send(c,a){
   try{const r=await fetch('/api/live/cmd',{method:'POST',headers:{'X-Pin':pin,'Content-Type':'application/json'},body:JSON.stringify({c,a})});
     if(r.status===403){ensure();return;}$('msg').textContent='';if(navigator.vibrate)navigator.vibrate(25);}
   catch(e){$('msg').textContent='Nepodařilo se odeslat – jste na stejné Wi-Fi?';}
 }
+// pojistka: první klepnutí „Opravdu?“, druhé provede
+function sure(btn,fn,label){if(btn.classList.contains('sure')){btn.classList.remove('sure');clearTimeout(btn._t);restore(btn);fn();return;}
+  btn.classList.add('sure');btn._html=btn._html||btn.innerHTML;btn.innerHTML='<span style="font-size:15px">'+label+'</span>';btn._t=setTimeout(()=>{btn.classList.remove('sure');restore(btn);},3000);}
+function restore(b){if(b._html){b.innerHTML=b._html;b._html=null;render();}}
+const SHORT=s=>{const n=s.k.replace(/^[A-Z]+/,'');return({S:'S',PR:'Pre',R:'R',B:'B',M:'Mezi',O:'Outro',T:'Tag'}[s.ty]||s.k)+(n||'');};
 let ph=null;
+function secBtn(s){const cur=ph.cur&&ph.cur.k===s.k,q=ph.cue===s.k;return`<button data-k="${esc(s.k)}" class="${cur?'cur':''} ${q?'q':''}" aria-label="${esc(s.n)}">${esc(SHORT(s))}</button>`;}
 function render(){
-  if(!ph){$('title').textContent='Čekám na promítání…';return;}
-  $('title').textContent=ph.song||'';$('pos').textContent=ph.pos?ph.pos+'/'+ph.count:'';
-  $('sec').hidden=!ph.cur;$('sec').textContent=ph.cur?ph.cur.n+(ph.cur.line?' · '+ph.cur.li+'/'+ph.cur.of:''):'';
-  $('line').textContent=ph.cur?(ph.cur.line||'(bez textu)'):'Připraveno';
-  $('cue').style.display=ph.cue?'block':'none';
-  const cn=ph.cue&&(ph.sections.find(s=>s.k===ph.cue)||{}).n;$('cue').textContent=ph.cue?'Připraveno: '+cn+' – klepněte znovu pro hned':'';
-  $('secs').innerHTML=ph.sections.map(s=>`<button data-k="${s.k}" class="${ph.cur&&ph.cur.k===s.k?'cur':''} ${ph.cue===s.k?'q':''}">${s.n}</button>`).join('');
-  $('secs').querySelectorAll('button').forEach(b=>b.onclick=()=>send(ph.cue===b.dataset.k?'now':'cue',b.dataset.k));
-  $('black').textContent=ph.black?'Odtemnit':'Zatemnit';
+  if(!ph){$('stSong').textContent='Čekám na promítání…';$('stSec').textContent='';return;}
+  $('stSong').textContent=(ph.pos?ph.pos+'/'+ph.count+' · ':'')+(ph.song||'');
+  const qn=ph.rep?'znovu':ph.cue?(ph.sections.find(s=>s.k===ph.cue)||{}).n:'';
+  $('stSec').innerHTML=(ph.cur?esc(ph.cur.n):'Připraveno')+(qn?' <span class="q">→ '+esc(qn)+'</span>':'');
+  $('cancel').hidden=!(ph.rep||ph.cue);
+  const vs=ph.sections.filter(s=>s.ty==='S'),os=ph.sections.filter(s=>s.ty!=='S');
+  $('verses').style.gridTemplateColumns=`repeat(${Math.min(Math.max(vs.length,1),4)},1fr)`;$('verses').innerHTML=vs.map(secBtn).join('');$('verses').hidden=!vs.length;
+  $('others').style.gridTemplateColumns=`repeat(${Math.min(Math.max(os.length,1),4)},1fr)`;$('others').innerHTML=os.map(secBtn).join('');$('others').hidden=!os.length;
+  document.querySelectorAll('#verses button,#others button').forEach(b=>b.onclick=()=>send(ph.cue===b.dataset.k?'now':'cue',b.dataset.k));
+  $('rep').classList.toggle('q',!!ph.rep);$('repL').textContent=ph.rep?'klepni znovu = hned':'opakovat část';
+  if(!$('psong')._html)$('pName').textContent=ph.prevSong||'';if(!$('nsong')._html)$('nName').textContent=ph.next||'';
+  $('psong').disabled=!ph.prevSong;$('nsong').disabled=!ph.next;$('psong').style.opacity=ph.prevSong?1:.3;$('nsong').style.opacity=ph.next?1:.3;
+  $('click').classList.toggle('on',!!ph.click);
+  $('black').classList.toggle('on',!!ph.black);$('black').textContent=ph.black?'Odtemnit':'Zatemnit';
+  const r=ph.ready||[];$('bRdy').style.opacity=r.length?1:.35;
   renderRdy();
 }
-function renderRdy(){const r=(ph&&ph.ready)||[];$('bRdy').hidden=!r.length;if($('rdy').hidden)return;
-  $('rdyL').innerHTML=r.length?r.map(x=>`<div class="ri" data-id="${x.id}"><div class="t">${x.t.replace(/[<&]/g,c=>c==='<'?'&lt;':'&amp;')}</div><small>${x.cur?'právě hraje':x.in?'už je v setu jako '+x.in+'.':'není v setu'}</small>${x.cur?'':'<div class="b"><button class="nx">+ Jako další</button><button class="nw">▶ Teď</button></div>'}</div>`).join(''):'<p class="help">Pohotovost je prázdná.</p>';
+$('rep').onclick=()=>send('rep');
+$('cancel').onclick=()=>send('cancel');
+$('click').onclick=()=>send('click');
+$('black').onclick=()=>send('black');
+$('psong').onclick=()=>{if(ph&&ph.prevSong)sure($('psong'),()=>send('psong'),'Opravdu<br>předchozí?');};
+$('nsong').onclick=()=>{if(ph&&ph.next)sure($('nsong'),()=>send('nsong'),'Opravdu<br>další?');};
+function renderRdy(){const r=(ph&&ph.ready)||[];if($('rdy').hidden)return;
+  $('rdyL').innerHTML=r.length?r.map(x=>`<div class="ri" data-id="${esc(x.id)}"><div class="t">${esc(x.t)}</div><span class="s">${x.cur?'právě hraje':x.in?'už je v setu jako '+x.in+'.':'není v setu'}</span>${x.cur?'':'<div class="b"><button class="nx">+ Jako další</button><button class="nw">▶ Teď</button></div>'}</div>`).join(''):'<p class="help">Pohotovost je prázdná. Písně do ní dává promítač ve Studiu (⚡).</p>';
   $('rdyL').querySelectorAll('.ri').forEach(el=>{const id=el.dataset.id,nx=el.querySelector('.nx'),nw=el.querySelector('.nw');if(!nx)return;
-    nx.onclick=()=>{send('add',id);$('rdy').hidden=true;$('msg').style.color='#b9f3c9';$('msg').textContent='Zařazeno jako další.';};
+    nx.onclick=()=>{send('add',id);$('rdy').hidden=true;flash('Zařazeno jako další.');};
     nw.onclick=()=>{if(!nw.classList.contains('sure')){nw.classList.add('sure');nw.textContent='Opravdu teď?';setTimeout(()=>{nw.classList.remove('sure');nw.textContent='▶ Teď';},3000);return;}send('addnow',id);$('rdy').hidden=true;};});}
+function flash(t){$('msg').style.color='#b9f3c9';$('msg').textContent=t;setTimeout(()=>{$('msg').textContent='';$('msg').style.color='';},2500);}
 $('bRdy').onclick=()=>{$('rdy').hidden=false;renderRdy();};$('rdyX').onclick=()=>{$('rdy').hidden=true;};
-$('next').onclick=()=>send('next');$('prev').onclick=()=>send('prev');$('nsong').onclick=()=>send('nsong');$('black').onclick=()=>send('black');
 const es=new EventSource('/api/live/stream');
-es.addEventListener('state',e=>{const s=JSON.parse(e.data);ph=s.ph||null;if($('msg').style.color)setTimeout(()=>{$('msg').textContent='';$('msg').style.color='';},2500);else $('msg').textContent='';render();});
+es.addEventListener('state',e=>{const s=JSON.parse(e.data);ph=s.ph||null;if(!$('msg').style.color)$('msg').textContent='';render();});
 es.onerror=()=>{$('msg').textContent='Spojení s počítačem přerušeno…';};
-try{navigator.wakeLock&&navigator.wakeLock.request('screen').catch(()=>{});}catch(e){}
+let wl=null;const lock=()=>{try{navigator.wakeLock&&navigator.wakeLock.request('screen').then(l=>wl=l).catch(()=>{});}catch(e){}};lock();
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')lock();});
 ensure();render();
+
+/* ================= ODPOSLECH ================= */
+// fader jako na pultu Behringer: 0..1 -> dB (-∞ .. +10)
+const p2db=p=>p<=0.005?-144:p>=.5?p*40-30:p>=.25?p*80-50:p>=.0625?p*160-70:p*480-90;
+const db2p=d=>d<=-89.5?0:d>=-10?(d+30)/40:d>=-30?(d+50)/80:d>=-60?(d+70)/160:(d+90)/480;
+const fmt=d=>d<=-89.5?'-∞':(d>0?'+':'')+d.toFixed(1);
+let MC=null,me=null,MS=null,drag=null,sendT=0,pend=null,mPoll=null;
+try{me=JSON.parse(localStorage.getItem('chvaly-mon')||'null');}catch(e){}
+async function mapi(path,body){const r=await fetch(path,{method:body?'POST':'GET',cache:'no-store',headers:{'X-Pin':pin,'Content-Type':'application/json'},body:body?JSON.stringify(body):undefined});if(r.status===403){ensure();throw new Error('pin');}return r.json().catch(()=>({}));}
+async function monInit(){try{MC=await mapi('/api/mon/config');}catch(e){return;}$('tabs').hidden=!MC.configured;if(me&&!MC.people.some(x=>x.bus===me.bus))me=null;}
+function tab(m){$('tP').classList.toggle('on',!m);$('tM').classList.toggle('on',m);$('proj').hidden=m;$('mon').hidden=!m;clearInterval(mPoll);if(m){monView();mPoll=setInterval(monPoll,1000);monPoll();}try{localStorage.setItem('chvaly-tab',m?'m':'p');}catch(e){}}
+$('tP').onclick=()=>tab(false);$('tM').onclick=()=>tab(true);
+$('monChg').onclick=()=>{me=null;try{localStorage.removeItem('chvaly-mon');}catch(e){}monView();};
+function monView(){
+  if(!MC)return;const pk=!me;$('pick').hidden=!pk;$('fad').hidden=pk;$('monChg').hidden=pk;
+  $('monName').textContent=pk?'Kdo jsi?':'🎧 '+me.name;
+  if(pk){$('pick').innerHTML=MC.people.map((x,i)=>`<button data-i="${i}">${esc(x.name)}</button>`).join('');$('pick').querySelectorAll('button').forEach(b=>b.onclick=()=>{me=MC.people[+b.dataset.i];try{localStorage.setItem('chvaly-mon',JSON.stringify(me));}catch(e){}monView();monPoll();});$('monMsg').textContent='Vyber svůj odposlech. Telefon si to zapamatuje.';return;}
+  const fs=MC.groups.map((n,i)=>({k:i,n})).concat([{k:'m',n:'Celkem'}]);
+  $('fad').style.gridTemplateColumns=`repeat(${fs.length},minmax(0,1fr))`;
+  $('fad').innerHTML=fs.map(f=>`<div class="fd${f.k==='m'?' m':''}" data-k="${f.k}"><div class="v">–</div><div class="tr"><div class="fill"></div><div class="cap"></div><div class="th"></div></div><div class="n">${esc(f.n)}</div></div>`).join('');
+  $('fad').querySelectorAll('.fd').forEach(el=>{const tr=el.querySelector('.tr'),k=el.dataset.k,mx=k==='m'?MC.masterMax:MC.max;
+    el.querySelector('.cap').style.bottom=`calc(${db2p(mx)} * (100% - 34px) + 17px)`;
+    const at=e=>{const r=tr.getBoundingClientRect();return Math.max(0,Math.min(db2p(mx),(r.bottom-17-e.clientY)/(r.height-34)));};
+    tr.onpointerdown=e=>{if(MS&&MS.lock)return;tr.setPointerCapture(e.pointerId);const r=tr.getBoundingClientRect(),th=el.querySelector('.th').getBoundingClientRect();
+      drag={k,off:(e.clientY>=th.top-12&&e.clientY<=th.bottom+12)?(e.clientY-(th.top+th.height/2)):null};move(e);};
+    tr.onpointermove=e=>{if(drag&&drag.k===k)move(e);};
+    tr.onpointerup=tr.onpointercancel=()=>{if(drag&&drag.k===k){flush();drag=null;}};
+    function move(e){const ev={clientY:e.clientY-(drag.off||0)};const p=at(ev),db=Math.round(p2db(p)*2)/2;show(el,db);pend={g:k,db};const n=Date.now();if(n-sendT>90)flush();}
+  });
+  monPoll();
+}
+function flush(){if(!pend||!me)return;const o=pend;pend=null;sendT=Date.now();mapi('/api/mon/set?bus='+me.bus,o).then(r=>{if(r&&r.error)$('monMsg').textContent=r.error;}).catch(()=>{});if(navigator.vibrate)navigator.vibrate(5);}
+function show(el,db){const p=db2p(db);el.querySelector('.th').style.bottom=`calc(${p} * (100% - 34px))`;el.querySelector('.fill').style.height=`calc(${p} * (100% - 34px) + 17px)`;el.querySelector('.v').textContent=fmt(db);}
+async function monPoll(){if(!me||$('mon').hidden)return;let s;try{s=await mapi('/api/mon/state?bus='+me.bus);}catch(e){$('monMsg').textContent='Spojení s počítačem přerušeno…';return;}MS=s;
+  if(!s.ok){$('monMsg').textContent=s.error||'Pult WING neodpovídá – je zapnutý a ve stejné síti?';return;}
+  $('monMsg').textContent=s.lock?'🔒 Zvukař odposlechy zamkl.':'Táhni fader. Mění se jen tvůj odposlech.';
+  $('fad').querySelectorAll('.fd').forEach(el=>{const k=el.dataset.k;if(drag&&drag.k===k)return;const db=k==='m'?s.master:s.groups[+k];if(db!=null)show(el,db);el.style.opacity=s.lock?.5:1;});}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')monPoll();});
+monInit().then(()=>{let t='p';try{t=localStorage.getItem('chvaly-tab')||'p';}catch(e){}if(MC&&MC.configured&&t==='m')tab(true);});
 }
 </script>
 </body>

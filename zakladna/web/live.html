@@ -78,6 +78,11 @@ dialog .btns{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
 .song .ab{display:flex;gap:4px;flex:none}.song .ab button{min-height:30px;padding:3px 8px;font-size:13px}
 .song.ins .tt{opacity:.55}
 #lq{width:100%;margin-top:8px}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:4px 10px;margin-top:8px;font-size:13px}
+.opts label{display:flex;align-items:center;gap:6px;cursor:pointer}
+.sz{display:flex;align-items:center;gap:6px;margin-top:8px;font-size:13px;color:var(--mut)}.sz button{min-height:30px;padding:2px 10px}
+#bClick.on{background:var(--y);border-color:var(--y);color:#1a1205;font-weight:800}
+#kBeat{display:flex;gap:4px;margin-left:auto}#kBeat i{width:12px;height:12px;border-radius:50%;background:#333}#kBeat i.on{background:var(--y)}#kBeat i.one.on{background:var(--f)}
 #toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:#2a2010;border:1px solid var(--y);padding:10px 16px;border-radius:8px;display:none;z-index:60;max-width:90vw}
 @media(max-width:1150px){main{grid-template-columns:1fr;height:auto}#left,#side{border:0}}
 </style>
@@ -89,7 +94,7 @@ dialog .btns{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
   <span class="sp"></span>
   <button id="bHelp" title="Nápověda">? Nápověda</button>
   <button id="bFol">🎤 Sledovat zpěv <kbd>S</kbd></button>
-  <span class="help">Tempo</span><input id="bpm" type="number" min="40" max="220"><button id="bTap">Tap <kbd>T</kbd></button>
+  <span class="help">Tempo</span><input id="bpm" type="number" min="40" max="220"><select id="sig" aria-label="Takt" title="Takt"><option>4/4</option><option>3/4</option><option>6/8</option></select><button id="bTap">Tap <kbd>T</kbd></button><button id="bClick" title="Klik do tempa (zvuk do sluchátek a/nebo blikání na TV kapely)">♩ Klik <kbd>K</kbd></button>
 </header>
 <main>
   <section id="left">
@@ -132,6 +137,23 @@ dialog .btns{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
       <div class="fr">Min. doba řádku <input type="range" id="dwell" min="400" max="3000" step="100"> <span id="dwellV"></span></div>
       <p class="help" style="margin:8px 0 0">Pořadí rozhodování: povel z telefonu → rozpoznaný zpěv → šipky. Zpěv do počítače: v Chrome jako mikrofon vyberte zvukovou kartu (Wing USB) se samostatným busem jen se zpěvem.</p>
     </div>
+    <div class="box">
+      <div class="top"><b style="flex:1">♩ Klik</b><span id="kBeat"></span></div>
+      <div class="opts"><label><input type="checkbox" id="kAud"> Zvuk do sluchátek</label><label><input type="checkbox" id="kVis"> Blikání na TV kapely</label></div>
+      <div class="fr">Zvuk <select id="kSnd" style="flex:1"><option value="blip">Elektronický</option><option value="sticks">Dřívka</option><option value="hihat">Hi-hat</option><option value="drums">Kopák + snare na 1</option></select> Předpočítání <select id="kCi"><option value="0">ne</option><option value="1">1 takt</option><option value="2">2 takty</option></select></div>
+      <div class="fr">Výstup <select id="kDev" style="flex:1"><option value="">Výchozí zvukový výstup</option></select></div>
+      <div class="fr">Kanál <select id="kPan"><option value="0">oba</option><option value="-1">jen levý</option><option value="1">jen pravý</option></select> Hlasitost <input type="range" id="kVol" min="0" max="1" step="0.05"></div>
+      <p class="help" style="margin:8px 0 0">Spustí se tlačítkem ♩ Klik, klávesou <kbd>K</kbd> nebo z telefonu. Tempo je podle písně (Tap ho upraví). Při změně písně se klik zastaví. Do IEM: jako výstup vyberte Wing (USB) a na pultu kanál pošlete jen do sluchátek.</p>
+    </div>
+    <div class="box">
+      <div class="top"><b style="flex:1">📺 Obrazovka kapely</b></div>
+      <div class="opts"><label><input type="checkbox" data-o="clock"> Hodiny</label><label><input type="checkbox" data-o="timer"> Stopky</label><label><input type="checkbox" data-o="chords"> Akordy</label><label><input type="checkbox" data-o="rep"> Ikona opakování ↻</label></div>
+      <div class="sz">Velikost textu <button id="szM">A−</button><b id="szV" style="color:var(--ink);min-width:44px;text-align:center"></b><button id="szP">A+</button></div>
+    </div>
+    <div class="box">
+      <div class="top"><span class="dot" id="monDot"></span><b style="flex:1">🎧 Odposlechy (WING)</b><button id="monLock" style="min-height:30px;padding:2px 10px">🔓 Odemčeno</button><button id="monSet" style="min-height:30px;padding:2px 10px">Nastavit</button></div>
+      <p class="help" id="monInfo" style="margin:6px 0 0">Nenastaveno.</p>
+    </div>
     <div class="ctl"><button id="bCloseOut" style="grid-column:1/3">Zavřít výstupy</button></div>
   </section>
 </main>
@@ -140,7 +162,23 @@ dialog .btns{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
   <h2 style="margin-top:0;font-size:16px;color:var(--ink)">Výstupy na obrazovky</h2>
   <p class="help" id="outInfo"></p>
   <div class="fld"><label for="scrL">Lidé (projektor)</label><select id="scrL"></select><label for="scrK">Kapela (TV)</label><select id="scrK"></select></div>
+  <label style="display:flex;gap:8px;align-items:center;margin-top:12px;font-size:14px"><input type="checkbox" id="outAuto"> Příště otevřít výstupy automaticky hned po spuštění bohoslužby</label>
+  <p class="help">Vidíte jen jednu obrazovku, nebo se projektor jen zrcadlí? <button id="outExt" style="min-height:30px;padding:2px 10px">Přepnout Windows na rozšířenou plochu</button></p>
   <div class="btns"><span style="flex:1"></span><button id="outCancel">Zrušit</button><button class="hot" id="outGo">▶ Spustit na celou obrazovku</button></div>
+</dialog>
+<dialog id="dMon" style="width:min(680px,96vw)">
+  <h2 style="margin-top:0;font-size:16px;color:var(--ink)">🎧 Odposlechy přes WING</h2>
+  <p class="help">Členové kapely si v telefonu (záložka <b>Můj odposlech</b>) mění jen svůj odposlech. Wing musí být ve stejné síti jako tento počítač. IP adresu najdete na Wingu v <i>Setup → Network</i> (nebo v Mixing Station).</p>
+  <div class="fld"><label for="mIp">IP adresa Wingu</label><div style="display:flex;gap:6px"><input id="mIp" placeholder="192.168.1.62" style="flex:1"><button id="mTest">Test spojení</button></div>
+  <label for="mMax">Strop skupiny</label><div><input id="mMax" type="number" min="-20" max="10" step="1" style="width:80px"> dB <span class="help">(víc nepůjde – ochrana uší)</span></div>
+  <label for="mMMax">Strop „Celkem“</label><div><input id="mMMax" type="number" min="-20" max="10" step="1" style="width:80px"> dB</div></div>
+  <h2>Kdo má jaký odposlech (mono bus)</h2>
+  <div id="mPeople"></div><button id="mAddP" style="min-height:30px">+ člověk</button>
+  <h2>Skupiny faderů (kanály Wingu)</h2>
+  <div id="mGroups"></div><button id="mAddG" style="min-height:30px">+ skupina</button>
+  <p class="help">Kanály pište čísly oddělenými čárkou, např. <code>1,2,3</code>. <button id="mNames" style="min-height:26px;padding:1px 8px">Načíst názvy kanálů z Wingu</button></p>
+  <div id="mNameList" class="help" style="font:12px/1.5 'JetBrains Mono',monospace"></div>
+  <div class="btns"><span id="mMsg" class="help" style="flex:1"></span><button id="mCancel">Zavřít</button><button class="hot" id="mSave">Uložit</button></div>
 </dialog>
 <div id="toast"></div>
 
@@ -156,11 +194,14 @@ const L=Object.assign({thr:.7,dwell:900,screens:{}},LS);
 const saveL=()=>{try{localStorage.setItem('chvaly-live',JSON.stringify(L));}catch(e){}};
 
 /* ================= DATA ================= */
-let phoneOn=0,DB=null,SET=null,songs=[],si=0,built=null,slides=[],idx=-1,black=false,clear=false,cue=null,beatEpoch=Date.now(),taps=[],ver=0,winL=null,winK=null,bpmOver={};
+let repQ=-1,BO={},clk={on:false,epoch:0,n0:0},t0Song={},t0All=0,repTi=-1,phoneOn=0,DB=null,SET=null,songs=[],si=0,built=null,slides=[],idx=-1,black=false,clear=false,cue=null,beatEpoch=Date.now(),taps=[],ver=0,winL=null,winK=null,bpmOver={};
 const allBgs=()=>BUILTIN.concat(DB.bgs||[]);
 const bgById=id=>allBgs().find(b=>b.id===id)||BUILTIN[0];
 const song=()=>songs[si];
 const bpmOf=s=>bpmOver[s.id]||s.bpm||(DB.settings&&DB.settings.bpm)||104;
+const sigOver={};const sigOf=s=>sigOver[s.id]||s.sig||'4/4';const BPB={'4/4':4,'3/4':3,'6/8':6};
+// 6/8: tempo = tečkovaná čtvrťová (2 doby v taktu), klik hraje osminy
+const perOf=s=>60/bpmOf(s)/(sigOf(s)==='6/8'?3:1);
 function into(doc,html){doc.open();doc.write(html);doc.close();}
 into($('pvL').contentDocument,STAGE_HTML);into($('pvK').contentDocument,BAND_HTML);
 
@@ -173,20 +214,22 @@ function audienceState(){
 }
 function bandState(){
   const sg=song(),s=slides[idx],ns=songs[si+1];
-  const d={title:(si+1)+'. '+sg.title,key:sg.key,bpm:bpmOf(sg),black,nextSong:ns?ns.title:'',cue:cue?secName(cue):''};
+  const d={title:(si+1)+'. '+sg.title,key:sg.key,bpm:bpmOf(sg),black,nextSong:ns?ns.title:'',cue:cue?secName(cue):'',opt:BO,sig:sigOf(sg),click:clk.on?{on:true,epoch:clk.epoch,n0:clk.n0,per:perOf(sg)*1000,bpb:BPB[sigOf(sg)],ci:clk.ci}:null,t0Song:t0Song[sg.id]||0,t0All};
   const ln=x=>x&&x.t?{c:chordLine(x.ch),l:x.t}:null;
   let j=idx+1;while(j<slides.length&&!slides[j].t)j++;
   if(!s){d.blank='Připraveno';d.next=ln(slides.find(x=>x.t));d.nextSec=slides[0]?secName(slides[0].tk):'';return d;}
   d.sec=secName(s.tk);d.secCol=SECCOL[s.ty]||'#f6c650';d.pos=s.t?(s.li+1)+'/'+s.n:'';
   if(s.blank)d.blank=secName(s.tk);else d.cur=ln(s);
-  d.next=ln(slides[j]);let k=idx+1;while(k<slides.length&&slides[k].ti===s.ti)k++;d.nextSec=slides[k]?secName(slides[k].tk):'konec písně';
+  d.next=ln(slides[j]);let k=idx+1;while(k<slides.length&&slides[k].ti===s.ti)k++;d.nextSec=slides[k]?secName(slides[k].tk)+(slides[k].tk===s.tk?' ↻ znovu':''):'konec písně';
+  const tk=(built&&built.toks)||[];let a=s.ti,z=s.ti;while(a>0&&tk[a-1]===s.tk)a--;while(z<tk.length-1&&tk[z+1]===s.tk)z++;
+  if(z>a)d.rep='↻ '+(s.ti-a+1)+'/'+(z-a+1);else if(repTi===s.ti)d.rep='↻ znovu';
   return d;
 }
 function phoneState(){
   const sg=song(),s=slides[idx],seen=[],secs=[];
-  slides.forEach(x=>{if(!x.t||seen.includes(x.tk))return;seen.push(x.tk);secs.push({k:x.tk,n:secName(x.tk),ty:x.ty});});
+  slides.forEach(x=>{if((!x.t&&!x.blank)||x.ty==='P'||seen.includes(x.tk))return;seen.push(x.tk);secs.push({k:x.tk,n:secName(x.tk),ty:x.ty});});
   const ready=(DB.ready||[]).map(id=>(DB.lib||[]).find(x=>x.id===id)).filter(Boolean).map(x=>{const j=songs.findIndex(y=>y.id===x.id);return{id:x.id,t:x.title,in:j>-1?j+1:0,cur:j===si};});
-  return{song:sg.title,pos:si+1,count:songs.length,next:songs[si+1]?songs[si+1].title:'',sections:secs,cur:s?{k:s.tk,n:secName(s.tk),line:s.t,li:s.li+1,of:s.n}:null,cue,black,follow,ready};
+  return{song:sg.title,pos:si+1,count:songs.length,next:songs[si+1]?songs[si+1].title:'',sections:secs,cur:s?{k:s.tk,n:secName(s.tk),line:s.t,li:s.li+1,of:s.n}:null,cue,black,follow,ready,click:clk.on,rep:repQ>-1,prevSong:songs[si-1]?songs[si-1].title:''};
 }
 let postT=null;
 function push(){
@@ -197,7 +240,7 @@ function push(){
   const s=slides[idx];
   $('tag').textContent=black?'ZATEMNĚNO':clear?'BEZ TEXTU':s?secName(s.tk):'připraveno';
   $('bBlack').classList.toggle('on',black);$('bClear').classList.toggle('on',clear);
-  $('cueBox').style.display=cue?'block':'none';$('cueBox').textContent=cue?'Čeká: '+secName(cue)+' – přepne po dozpívání řádku (Esc zruší)':'';
+  $('cueBox').style.display=cue||repQ>-1?'block':'none';$('cueBox').textContent=repQ>-1?'Čeká: '+secName(slides[repQ].tk)+' znovu – po dozpívání části (Esc zruší)':cue?'Čeká: '+secName(cue)+' – přepne po dozpívání řádku (Esc zruší)':'';
   const cj=cue?findStart(cue):-1;
   document.querySelectorAll('.row').forEach(r=>{const i=+r.dataset.i;r.classList.toggle('live',i===idx);r.classList.toggle('nx',i===idx+1&&!cue);r.classList.toggle('cue',i===cj);});
   const lr=document.querySelector('.row.live');if(lr)lr.scrollIntoView({block:'nearest',behavior:'smooth'});
@@ -208,15 +251,20 @@ function findStart(tk){
   return -1;
 }
 function go(i,auto){
+  if(repQ>-1&&i===idx+1&&idx>-1&&(i>=slides.length||slides[i].ti!==slides[idx].ti)){i=repQ;repQ=-1;cue=null;repTi=slides[i].ti;$('fstat').textContent='část znovu';}
+  else if(repQ>-1&&i!==idx+1)repQ=-1;
   if(cue&&i===idx+1){const j=findStart(cue);if(j>-1){i=j;}cue=null;}
   if(i>=slides.length){if(!auto)nextSong();return;}
   if(i<-1)i=-1;idx=i;black=false;clear=false;if(auto)lastAdv=Date.now();resetHeard();push();markPlayed();
 }
-function jumpNow(tk){const j=findStart(tk);cue=null;if(j>-1){lastAdv=Date.now();idx=j;black=false;clear=false;resetHeard();push();markPlayed();}}
-const playedIds=new Set();function markPlayed(){const s=song();if(idx<0||!s||playedIds.has(s.id))return;playedIds.add(s.id);api('/api/history',{json:{id:s.id}}).catch(()=>{});}
+function secStart(){if(idx<0)return -1;let a=idx;while(a>0&&slides[a-1].ti===slides[idx].ti)a--;return a;}
+function repeatPart(){const a=secStart();if(a<0)return '';if(repQ===a){repQ=-1;cue=null;idx=a;repTi=slides[a].ti;lastAdv=Date.now();resetHeard();push();return 'opakovat hned: '+secName(slides[a].tk);}
+  repQ=a;cue=null;push();return 'po dozpívání znovu: '+secName(slides[a].tk);}
+function jumpNow(tk){const j=findStart(tk);cue=null;repQ=-1;if(j>-1){lastAdv=Date.now();idx=j;black=false;clear=false;resetHeard();push();markPlayed();}}
+const playedIds=new Set();function markPlayed(){const s=song();if(idx<0||!s)return;if(!t0Song[s.id]){t0Song[s.id]=Date.now();if(!t0All)t0All=t0Song[s.id];push();}if(playedIds.has(s.id))return;playedIds.add(s.id);api('/api/history',{json:{id:s.id}}).catch(()=>{});}
 function repeatChorus(){let k=-1;for(let j=Math.min(idx,slides.length-1);j>=0;j--){const t=slides[j].ty;if((t==='R'||t==='T')&&slides[j].li===0&&slides[j].t){k=j;break;}}
-  if(k<0)k=slides.findIndex(s=>s.ty==='R'&&s.li===0);if(k>-1){$('fstat').textContent='refrén znovu';cue=null;idx=k;resetHeard();push();}}
-function selectSong(i){if(i<0||i>=songs.length)return;si=i;built=buildSlides(song());slides=built.slides;idx=-1;cue=null;$('bpm').value=bpmOf(song());renderSongs();renderFlow();resetHeard();push();}
+  if(k<0)k=slides.findIndex(s=>s.ty==='R'&&s.li===0);if(k>-1){$('fstat').textContent='refrén znovu';cue=null;idx=k;repTi=slides[k].ti;resetHeard();push();}}
+function selectSong(i){if(i<0||i>=songs.length)return;if(clk.on&&i!==si)stopClick();repTi=-1;repQ=-1;si=i;built=buildSlides(song());slides=built.slides;idx=-1;cue=null;$('bpm').value=bpmOf(song());$('sig').value=sigOf(song());renderSongs();renderFlow();resetHeard();push();}
 function nextSong(){if(si<songs.length-1)selectSong(si+1);}
 
 /* ================= VYKRESLENÍ ================= */
@@ -276,16 +324,30 @@ $('bOut').onclick=async()=>{
   if('getScreenDetails' in window){try{const d=await window.getScreenDetails();scr=d.screens.map((s,i)=>({i,label:(s.label||('Obrazovka '+(i+1)))+` – ${s.width}×${s.height}`+(s.isPrimary?' (hlavní)':''),left:s.left,top:s.top,width:s.width,height:s.height,primary:s.isPrimary}));}catch(e){}}
   if(!scr.length){$('outInfo').textContent='Prohlížeč nedovolil zjistit monitory. Otevřu výstupy v oknech – přetáhněte je na projektor a TV a dvojklikem zapněte celou obrazovku.';scr=[{i:0,label:'okno (přetáhnout ručně)'}];}
   else $('outInfo').textContent=`Nalezeno obrazovek: ${scr.length}. Vyberte, kam co poslat. Volba se zapamatuje.`;
-  const opts=sel=>scr.map(s=>`<option value="${s.i}"${s.label===sel?' selected':''}>${esc(s.label)}</option>`).join('')+'<option value="-1">nespouštět</option>';
+  const opts=sel=>scr.map(s=>`<option value="${s.i}"${s.label===sel?' selected':''}>${esc(s.label)}</option>`).join('')+`<option value="-1"${sel==='-'?' selected':''}>nespouštět</option>`;
   const nonPrim=scr.filter(s=>!s.primary);
   $('scrL').innerHTML=opts(L.screens.lide||(nonPrim[0]||scr[0]).label);$('scrK').innerHTML=opts(L.screens.kapela||(nonPrim[1]||nonPrim[0]||scr[0]).label);
-  $('dOut').showModal();
+  $('outAuto').checked=!!L.autoOut;$('dOut').showModal();
 };
 $('outCancel').onclick=()=>$('dOut').close();
+async function screensNow(){try{const d=await window.getScreenDetails();return d.screens.map((s,i)=>({i,label:(s.label||('Obrazovka '+(i+1)))+` – ${s.width}×${s.height}`+(s.isPrimary?' (hlavní)':''),left:s.left,top:s.top,width:s.width,height:s.height,primary:s.isPrimary}));}catch(e){return [];}}
+// Jeden krok: rozšířit plochu (je-li potřeba) a otevřít výstupy na zapamatované obrazovky
+async function autoOutputs(){
+  const want=['lide','kapela'].filter(k=>L.screens[k]&&L.screens[k]!=='-');if(!want.length||!('getScreenDetails' in window)){toast('Výstupy otevřete tlačítkem ▶ Výstupy na obrazovky.');return;}
+  const lbl=x=>x.replace(/ – \d+×\d+.*$/,'');
+  let sc=await screensNow();
+  if(sc.length<2){try{await api('/api/display/extend',{json:{}});}catch(e){}toast('Přepínám Windows na rozšířenou plochu…');await new Promise(r=>setTimeout(r,4500));sc=await screensNow();}
+  if(!sc.length){toast('Prohlížeč nedovolil zjistit obrazovky. Klikněte na ▶ Výstupy na obrazovky.');return;}
+  let n=0;for(const k of want){const s=sc.find(x=>x.label===L.screens[k])||sc.find(x=>lbl(x.label)===lbl(L.screens[k]));if(!s)continue;
+    try{if((await api('/api/open',{json:{mode:'output',name:k,path:OUT_PATH(k),x:s.left,y:s.top,w:s.width,h:s.height}})).ok)n++;}catch(e){}}
+  if(n<want.length)toast('Některou obrazovku jsem nenašel. Zkontrolujte kabely a klikněte na ▶ Výstupy na obrazovky.');else toast('Výstupy spuštěny na obrazovkách.');
+  setTimeout(push,800);
+}
+$('outExt').onclick=async()=>{try{await api('/api/display/extend',{json:{}});toast('Přepínám… Za pár vteřin klikněte znovu na ▶ Výstupy na obrazovky.');}catch(e){}$('dOut').close();};
 $('outGo').onclick=async()=>{
-  $('dOut').close();
+  $('dOut').close();L.autoOut=$('outAuto').checked;saveL();
   for(const [k,sel] of [['lide',$('scrL').value],['kapela',$('scrK').value]]){
-    if(sel==='-1')continue;const s=scr[+sel];L.screens[k]=s.label;saveL();
+    if(sel==='-1'){L.screens[k]='-';saveL();continue;}const s=scr[+sel];L.screens[k]=s.label;saveL();
     let ok=false;
     if(s.width){try{ok=(await api('/api/open',{json:{mode:'output',name:k,path:OUT_PATH(k),x:s.left,y:s.top,w:s.width,h:s.height}})).ok;}catch(e){}}
     if(!ok){const w=openPopup(k,s.width?s:null);if(k==='lide')winL=w;else winK=w;}
@@ -303,8 +365,8 @@ async function initPhone(){
     else{
       let sel=0;const draw=()=>{$('phUrl').innerHTML=urls.map((u,k)=>`<div data-k="${k}" style="cursor:pointer;padding:2px 0;${k===sel?'color:var(--y);font-weight:700':'opacity:.6'}">${esc(u)}</div>`).join('')+(urls.length>1?'<div class="help">Nejde to? Klikněte na jinou adresu – změní se i QR kód.</div>':'');
         $('phUrl').querySelectorAll('[data-k]').forEach(d=>d.onclick=()=>{sel=+d.dataset.k;draw();qr();});};
-      const qr=()=>{if(!window.QRCode)return;$('qr').innerHTML='';$('qr').hidden=false;new QRCode($('qr'),{text:urls[sel],width:132,height:132});};
-      draw();const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js';s.onload=qr;document.head.appendChild(s);}
+      const qr=()=>{$('qr').innerHTML='';$('qr').hidden=false;const im=new Image(132,132);im.alt='QR kód adresy pro telefon';im.src='/api/qr?t='+encodeURIComponent(urls[sel]);$('qr').appendChild(im);};
+      draw();qr();}
   }catch(e){$('phUrl').textContent='Základna neodpovídá.';}
   const es=new EventSource('/api/live/stream');
   es.addEventListener('cmd',e=>{const c=JSON.parse(e.data);handleCmd(c);});
@@ -315,11 +377,14 @@ function handleCmd(c){
   let what='';
   if(c.c==='next'){go(idx+1);what='další řádek';}
   else if(c.c==='prev'){go(Math.max(-1,idx-1));what='zpět';}
-  else if(c.c==='cue'){if(slides.some(s=>s.tk===c.a)){cue=c.a;push();what='čeká '+secName(c.a);}}
+  else if(c.c==='cue'){if(slides.some(s=>s.tk===c.a)){cue=c.a;repQ=-1;push();what='čeká '+secName(c.a);}}
   else if(c.c==='now'){if(slides.some(s=>s.tk===c.a)){jumpNow(c.a);what='hned '+secName(c.a);}}
-  else if(c.c==='cancel'){cue=null;push();what='zrušeno';}
+  else if(c.c==='cancel'){cue=null;repQ=-1;push();what='zrušeno';}
+  else if(c.c==='rep'){what=repeatPart();}
+  else if(c.c==='psong'){selectSong(si-1);what='předchozí píseň';}
   else if(c.c==='nsong'){nextSong();what='další píseň';}
   else if(c.c==='black'){black=!black;push();what=black?'zatemnit':'odtemnit';}
+  else if(c.c==='click'){toggleClick();what=clk.on?'klik start':'klik stop';}
   else if((c.c==='add'||c.c==='addnow')&&(DB.ready||[]).includes(c.a)){const s=libById(c.a);if(s){addSong(c.a,c.c==='addnow');what=(c.c==='addnow'?'hraje hned: ':'jako další: ')+s.title;}}
   $('phLast').textContent=what?`${t} – ${what}`:'';
 }
@@ -328,19 +393,20 @@ setInterval(()=>{if(Date.now()-lastPhone>60000)$('phDot').classList.remove('on')
 /* ================= TEMPO, KLÁVESY ================= */
 function tap(){const now=Date.now();taps=taps.filter(t=>now-t<3000);taps.push(now);
   if(taps.length>=3){const d=(taps[taps.length-1]-taps[0])/(taps.length-1);bpmOver[song().id]=Math.round(60000/d);$('bpm').value=bpmOver[song().id];}
-  beatEpoch=now;push();}
+  beatEpoch=now;if(clk.on)realign();push();}
 function onKey(e){
-  if(/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)||$('dOut').open)return;const k=e.key;
+  if(/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)||$('dOut').open||$('dMon').open)return;const k=e.key;
   if(['ArrowRight','ArrowDown',' ','PageDown','Enter'].includes(k)){e.preventDefault();go(idx+1);}
   else if(['ArrowLeft','ArrowUp','PageUp'].includes(k)){e.preventDefault();cue=null;go(Math.max(-1,idx-1));}
   else if(k==='b'||k==='B'||k==='.'){black=!black;push();}
   else if(k==='c'||k==='C'){clear=!clear;push();}
   else if(k==='t'||k==='T')tap();
+  else if(k==='k'||k==='K')toggleClick();
   else if(k==='n'||k==='N')nextSong();
   else if(k==='p'||k==='P')selectSong(si-1);
   else if(k==='s'||k==='S')toggleFollow();
   else if(k==='r'||k==='R')repeatChorus();
-  else if(k==='Escape'){cue=null;push();}
+  else if(k==='Escape'){cue=null;repQ=-1;push();}
   else if(k==='Home'){cue=null;go(-1);}
   else if(k==='/'){e.preventDefault();$('lq').focus();}
 }
@@ -348,7 +414,83 @@ document.addEventListener('keydown',onKey);
 ['pvL','pvK'].forEach(id=>{try{$(id).contentDocument.addEventListener('keydown',onKey);}catch(e){}});
 $('bNext').onclick=()=>go(idx+1);$('bPrev').onclick=()=>{cue=null;go(Math.max(-1,idx-1));};$('bRep').onclick=repeatChorus;
 $('bBlack').onclick=()=>{black=!black;push();};$('bClear').onclick=()=>{clear=!clear;push();};$('bTap').onclick=tap;
-$('bpm').oninput=()=>{const v=+$('bpm').value;if(v>=40&&v<=220){bpmOver[song().id]=v;push();}};
+$('bpm').oninput=()=>{const v=+$('bpm').value;if(v>=40&&v<=220){bpmOver[song().id]=v;if(clk.on)realign();push();}};
+
+/* ================= KLIK ================= */
+L.click=Object.assign({aud:true,vis:true,dev:'',pan:0,vol:.7,snd:'sticks',ci:1},L.click||{});
+let noiseBuf=null;const noise=()=>{if(noiseBuf)return noiseBuf;noiseBuf=ac.createBuffer(1,ac.sampleRate*.5,ac.sampleRate);const d=noiseBuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;return noiseBuf;};
+function env(t,peak,dec){const g=ac.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(peak,t+.002);g.gain.exponentialRampToValueAtTime(.001,t+dec);g.connect(panN);return g;}
+function nz(t,type,f,q,peak,dec){const s=ac.createBufferSource();s.buffer=noise();const fl=ac.createBiquadFilter();fl.type=type;fl.frequency.value=f;fl.Q.value=q;s.connect(fl);fl.connect(env(t,peak,dec));s.start(t);s.stop(t+dec+.02);}
+function tone(t,type,f0,f1,peak,dec){const o=ac.createOscillator();o.type=type;o.frequency.setValueAtTime(f0,t);if(f1)o.frequency.exponentialRampToValueAtTime(f1,t+dec*.8);o.connect(env(t,peak,dec));o.start(t);o.stop(t+dec+.02);}
+// lv: 2 = první doba, 1 = vedlejší těžká doba (6/8), 0 = ostatní
+function hit(t,lv){const k=L.click.snd;
+  if(k==='sticks'){nz(t,'bandpass',lv===2?3400:lv?2900:2500,8,lv===2?1.4:lv?1.1:.85,.05);tone(t,'sine',lv===2?2100:1700,0,.25,.025);}
+  else if(k==='hihat'){nz(t,'highpass',7500,.7,lv===2?.9:lv?.7:.5,lv===2?.12:.05);}
+  else if(k==='drums'){if(lv===2){nz(t,'bandpass',1800,.8,1,.16);tone(t,'triangle',190,150,.5,.12);}else tone(t,'sine',150,48,lv?1:.85,.22);}
+  else{tone(t,'square',lv===2?1760:lv?1400:1175,0,lv===2?.9:.6,.045);}}
+let ac=null,nextT=0,beatN=0,kTimer=null,panN=null,gainN=null;
+async function audio(){
+  if(!ac){ac=new (window.AudioContext||window.webkitAudioContext)({latencyHint:'interactive'});panN=ac.createStereoPanner();gainN=ac.createGain();panN.connect(gainN);gainN.connect(ac.destination);}
+  panN.pan.value=+L.click.pan;gainN.gain.value=+L.click.vol;
+  if(ac.setSinkId){try{await ac.setSinkId(L.click.dev||'');}catch(e){toast('Vybraný zvukový výstup nejde použít – klik hraje do výchozího.');}}
+  if(ac.state!=='running')await ac.resume();return ac;
+}
+
+function realign(){if(!ac)return;clk.epoch=Date.now()+(nextT-ac.currentTime)*1000;clk.n0=beatN;beatEpoch=clk.epoch;}
+async function startClick(){if(!song())return;await audio();clk.on=true;beatN=0;clk.ci=(+L.click.ci||0)*BPB[sigOf(song())];nextT=ac.currentTime+.12;realign();
+  clearInterval(kTimer);kTimer=setInterval(()=>{const sg=song(),per=perOf(sg),bpb=BPB[sigOf(sg)];while(nextT<ac.currentTime+.15){const p=beatN%bpb;if(L.click.aud)hit(nextT,p===0?2:(bpb===6&&p===3)?1:0);nextT+=per;beatN++;}},20);
+  $('bClick').classList.add('on');push();}
+function stopClick(){clk.on=false;clearInterval(kTimer);$('bClick').classList.remove('on');push();}
+function toggleClick(){clk.on?stopClick():startClick();}
+$('bClick').onclick=toggleClick;
+(function kb(){const sg=song(),bpb=sg?BPB[sigOf(sg)]:4;if($('kBeat').childElementCount!==bpb)$('kBeat').innerHTML='<i class="one"></i>'+'<i></i>'.repeat(bpb-1);
+  const d=[...$('kBeat').children];if(clk.on){const per=perOf(sg)*1000,t=Date.now()-clk.epoch,n=Math.floor(t/per),b=(clk.n0+n)%bpb,on=t>=0&&t/per-n<.3;d.forEach((el,i)=>el.classList.toggle('on',on&&i===b));}else d.forEach(el=>el.classList.remove('on'));requestAnimationFrame(kb);})();
+$('kSnd').value=L.click.snd;$('kCi').value=String(L.click.ci);
+$('kSnd').onchange=async()=>{L.click.snd=$('kSnd').value;saveL();await audio();hit(ac.currentTime+.03,2);hit(ac.currentTime+.03+.35,0);};
+$('kCi').onchange=()=>{L.click.ci=+$('kCi').value;saveL();};
+$('sig').onchange=()=>{sigOver[song().id]=$('sig').value;if(clk.on)realign();push();};
+$('kAud').checked=L.click.aud;$('kVis').checked=L.click.vis;$('kPan').value=String(L.click.pan);$('kVol').value=L.click.vol;
+$('kAud').onchange=()=>{L.click.aud=$('kAud').checked;saveL();};
+$('kVis').onchange=()=>{BO.vclick=$('kVis').checked;saveBO();};
+$('kPan').onchange=()=>{L.click.pan=+$('kPan').value;saveL();if(panN)panN.pan.value=L.click.pan;};
+$('kVol').oninput=()=>{L.click.vol=+$('kVol').value;saveL();if(gainN)gainN.gain.value=L.click.vol;};
+$('kDev').onchange=async()=>{L.click.dev=$('kDev').value;saveL();if(ac)await audio();};
+async function listDevs(){try{const ds=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==='audiooutput'&&d.deviceId!=='default'&&d.deviceId!=='communications');
+  $('kDev').innerHTML='<option value="">Výchozí zvukový výstup</option>'+ds.map((d,i)=>`<option value="${esc(d.deviceId)}">${esc(d.label||'Výstup '+(i+1))}</option>`).join('');$('kDev').value=L.click.dev;if($('kDev').value!==L.click.dev)$('kDev').value='';}catch(e){}}
+listDevs();try{navigator.mediaDevices.addEventListener('devicechange',listDevs);}catch(e){}
+
+/* ================= ODPOSLECHY ================= */
+let MON=null;
+async function monLoad(){try{MON=await api('/api/mon/setup');}catch(e){return;}
+  $('monInfo').textContent=MON.ip&&MON.people.length?`Wing ${MON.ip} · ${MON.people.map(x=>x.name+' (bus '+x.bus+')').join(', ')} · skupiny: ${MON.groups.map(g=>g.name).join(', ')||'žádné'}`:'Nenastaveno. Klikněte na Nastavit.';
+  $('monLock').textContent=MON.lock?'🔒 Zamčeno':'🔓 Odemčeno';$('monLock').classList.toggle('on',!!MON.lock);}
+async function monTest(){if(!MON||!MON.ip){$('monDot').classList.remove('on');return;}try{const r=await api('/api/mon/test');$('monDot').classList.toggle('on',!!r.ok);$('monDot').title=r.ok?'Wing odpovídá':'Wing neodpovídá';}catch(e){}}
+monLoad().then(monTest);setInterval(monTest,20000);
+$('monLock').onclick=async()=>{if(!MON)return;MON.lock=!MON.lock;await api('/api/mon/setup',{json:MON});monLoad();toast(MON.lock?'Odposlechy zamčené – z telefonů nejdou měnit.':'Odposlechy odemčené.');};
+const prow=(x={})=>`<div class="fld mp" style="grid-template-columns:minmax(0,1fr) 90px 30px;margin-bottom:6px"><input class="pn" placeholder="např. Bubeník" value="${esc(x.name||'')}"><input class="pb" type="number" min="1" max="16" placeholder="bus" value="${x.bus||''}"><button class="rm" style="min-height:30px;padding:0">×</button></div>`;
+const grow=(x={})=>`<div class="fld mg" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr) 30px;margin-bottom:6px"><input class="gn" placeholder="např. Bicí" value="${esc(x.name||'')}"><input class="gc" placeholder="kanály: 5,6,7,8" value="${(x.ch||[]).join(',')}"><button class="rm" style="min-height:30px;padding:0">×</button></div>`;
+const bindRm=()=>document.querySelectorAll('#dMon .rm').forEach(b=>b.onclick=()=>b.parentElement.remove());
+$('monSet').onclick=async()=>{await monLoad();const m=MON||{people:[],groups:[]};$('mIp').value=m.ip||'';$('mMax').value=m.max??0;$('mMMax').value=m.masterMax??0;
+  $('mPeople').innerHTML=(m.people.length?m.people:[{},{},{},{}]).map(prow).join('');
+  $('mGroups').innerHTML=(m.groups.length?m.groups:[{name:'Zpěvy'},{name:'Bicí'},{name:'Basa'},{name:'Kytary'},{name:'Klávesy'},{name:'Klik'}]).map(grow).join('');
+  bindRm();$('mMsg').textContent='';$('mNameList').textContent='';$('dMon').showModal();};
+$('mAddP').onclick=()=>{$('mPeople').insertAdjacentHTML('beforeend',prow());bindRm();};
+$('mAddG').onclick=()=>{$('mGroups').insertAdjacentHTML('beforeend',grow());bindRm();};
+$('mCancel').onclick=()=>$('dMon').close();
+const monForm=()=>({ip:$('mIp').value.trim(),port:2223,max:+$('mMax').value||0,masterMax:+$('mMMax').value||0,lock:MON?!!MON.lock:false,
+  people:[...document.querySelectorAll('#mPeople .mp')].map(r=>({name:r.querySelector('.pn').value.trim(),bus:+r.querySelector('.pb').value})).filter(x=>x.name&&x.bus),
+  groups:[...document.querySelectorAll('#mGroups .mg')].map(r=>({name:r.querySelector('.gn').value.trim(),ch:r.querySelector('.gc').value.split(/[^0-9]+/).filter(Boolean).map(Number)})).filter(g=>g.name&&g.ch.length)});
+$('mSave').onclick=async()=>{const f=monForm();if(!f.ip){$('mMsg').textContent='Vyplňte IP adresu Wingu.';return;}await api('/api/mon/setup',{json:f});await monLoad();monTest();$('dMon').close();toast('Odposlechy uloženy. V telefonech se objeví záložka Můj odposlech (stačí obnovit stránku).');};
+$('mTest').onclick=async()=>{const f=monForm();if(!f.ip){$('mMsg').textContent='Vyplňte IP adresu.';return;}$('mMsg').textContent='Zkouším…';await api('/api/mon/setup',{json:Object.assign({},MON||{},f)});await monLoad();const r=await api('/api/mon/test');$('mMsg').textContent=r.ok?'✓ Wing odpovídá.':'✗ Wing neodpovídá. Zkontrolujte IP a že je ve stejné síti.';monTest();};
+$('mNames').onclick=async()=>{const f=monForm();if(!f.ip){$('mMsg').textContent='Vyplňte IP adresu.';return;}$('mNameList').textContent='Načítám…';await api('/api/mon/setup',{json:Object.assign({},MON||{},f)});
+  try{const n=await api('/api/mon/names');const e=Object.entries(n);$('mNameList').textContent=e.length?e.map(([k,v])=>k+': '+(v||'—')).join('   '):'Wing neodpověděl.';}catch(x){$('mNameList').textContent='Wing neodpověděl.';}};
+
+/* ================= OBRAZOVKA KAPELY ================= */
+let boT=null;function saveBO(){push();clearTimeout(boT);boT=setTimeout(()=>api('/api/settings/band',{json:{band:BO}}).catch(()=>{}),500);}
+function drawBO(){document.querySelectorAll('[data-o]').forEach(c=>c.checked=BO[c.dataset.o]!==false);$('szV').textContent=Math.round((BO.size||1)*100)+' %';}
+document.querySelectorAll('[data-o]').forEach(c=>c.onchange=()=>{BO[c.dataset.o]=c.checked;saveBO();});
+$('szM').onclick=()=>{BO.size=Math.max(.6,Math.round(((BO.size||1)-.1)*10)/10);drawBO();saveBO();};
+$('szP').onclick=()=>{BO.size=Math.min(1.6,Math.round(((BO.size||1)+.1)*10)/10);drawBO();saveBO();};
 
 /* ================= SLEDOVÁNÍ ZPĚVU ================= */
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
@@ -395,6 +537,7 @@ $('thr').oninput=()=>{L.thr=+$('thr').value;saveL();showSet();};$('dwell').oninp
 /* ================= START ================= */
 (async()=>{
   try{DB=await api('/api/db');}catch(e){toast('Základna neodpovídá.');return;}
+  BO=Object.assign({clock:true,timer:true,chords:true,rep:true,size:1,vclick:true},(DB.settings||{}).band||{});$('kVis').checked=BO.vclick!==false;drawBO();
   const want=new URLSearchParams(location.search).get('set');
   SET=(DB.sets||[]).find(s=>s.id===want)||(DB.sets||[]).find(s=>s.id===DB.curSet)||(DB.sets||[])[0];
   if(!SET){$('flow').innerHTML='<p class="help">Žádný set. Připravte ho ve Studiu.</p>';return;}
@@ -402,6 +545,7 @@ $('thr').oninput=()=>{L.thr=+$('thr').value;saveL();showSet();};$('dwell').oninp
   songs=SET.ids.map(id=>(DB.lib||[]).find(s=>s.id===id)).filter(Boolean);
   if(!songs.length){$('flow').innerHTML='<p class="help">Set je prázdný. Píseň přidejte vlevo z pohotovosti nebo hledáním v knihovně.</p>';renderReady();return;}
   selectSong(0);phoneOn=1;initPhone();setTimeout(push,300);
+  if(L.autoOut)setTimeout(autoOutputs,600);
 })();
 window.__live={go,handleCmd,testFollow:()=>{follow=true;},get idx(){return idx},get slides(){return slides},get cue(){return cue},selectSong};
 }

@@ -12,6 +12,8 @@ const crypto = require('crypto');
 const { spawn } = require('child_process');
 const zlib = require('zlib');
 const cloud = require('./cloud.js');
+const { makeWing } = require('./wing.js');
+const qr = require('./qr.js');
 
 const PORT = +process.env.CHVALY_PORT || 8765;
 const ROOT = __dirname;
@@ -23,8 +25,11 @@ const DB_FILE = path.join(DATA, 'db.json');
 const CFG_FILE = path.join(DATA, 'config.json');
 const META_FILE = path.join(DATA, 'meta.json');       // časy změn položek (pro slaďování s týmem)
 const HIST_FILE = path.join(DATA, 'historie.json');   // kdy se která píseň hrála
-const CLOUD_FILE = path.join(DATA, 'tym.json');       // připojení k týmové databázi (jen tento počítač)
+const CLOUD_FILE = path.join(DATA, 'tym.json');
+const MON_FILE = path.join(DATA, 'odposlechy.json');   // nastavení odposlechů (WING)
 const NO_OPEN = process.argv.includes('--no-open');
+// Režim bezpečnostního testu: oddělená data, nic se neotevírá, neaktualizuje ani nepřepíná obrazovky
+const TEST_MODE = process.env.CHVALY_TEST === '1';
 const PCO_MOCK = process.env.PCO_MOCK ? require('./mock-pco.js') : null;
 const PIN = String(crypto.randomInt(1000, 10000));
 const APP_ROOT = path.join(ROOT, '..');
@@ -36,10 +41,12 @@ for (const d of [DATA, MEDIA, BACKUP]) fs.mkdirSync(d, { recursive: true });
 /* ---------- pomocné ---------- */
 const readJSON = (f, def) => { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch (e) { return def; } };
 function writeJSON(f, obj) { const tmp = f + '.tmp'; fs.writeFileSync(tmp, JSON.stringify(obj, null, 1)); fs.renameSync(tmp, f); }
+// Bezpečnostní hlavičky: žádné vkládání do cizích stránek, žádné hádání typu souboru, neposílat adresy ven
+const SEC_HEADERS = { 'X-Content-Type-Options': 'nosniff', 'X-Frame-Options': 'SAMEORIGIN', 'Referrer-Policy': 'no-referrer', 'Cross-Origin-Resource-Policy': 'same-origin' };
 const isLocal = req => ['127.0.0.1', '::1', '::ffff:127.0.0.1'].includes(req.socket.remoteAddress);
 function send(res, code, body, type) {
   const b = Buffer.isBuffer(body) ? body : Buffer.from(typeof body === 'string' ? body : JSON.stringify(body));
-  res.writeHead(code, { 'Content-Type': type || 'application/json; charset=utf-8', 'Content-Length': b.length, 'Cache-Control': 'no-store' });
+  res.writeHead(code, Object.assign({ 'Content-Type': type || 'application/json; charset=utf-8', 'Content-Length': b.length, 'Cache-Control': 'no-store' }, SEC_HEADERS));
   res.end(b);
 }
 function readBody(req, limit = 20e6) {
@@ -63,21 +70,35 @@ function ips() {
 }
 function ipsNamed() { return Object.entries(os.networkInterfaces()).flatMap(([name, l]) => (l || []).filter(a => a.family === 'IPv4' && !a.internal).map(a => name + ': ' + a.address)); }
 
-function serveFile(req, res, file) {
+function serveFile(req, res, file, extra = {}) {
   fs.stat(file, (err, st) => {
     if (err || !st.isFile()) return send(res, 404, { error: 'nenalezeno' });
     const type = MIME[path.extname(file).toLowerCase()] || 'application/octet-stream';
     const range = req.headers.range;
     if (range) {
       const m = /bytes=(\d*)-(\d*)/.exec(range); let a = m && m[1] ? +m[1] : 0, b = m && m[2] ? +m[2] : st.size - 1;
-      if (a >= st.size) { res.writeHead(416, { 'Content-Range': `bytes */${st.size}` }); return res.end(); }
+      if (m && !m[1] && m[2]) { a = Math.max(0, st.size - +m[2]); b = st.size - 1; }
+      if (a >= st.size || b < a) { res.writeHead(416, { 'Content-Range': `bytes */${st.size}` }); return res.end(); }
       b = Math.min(b, st.size - 1);
-      res.writeHead(206, { 'Content-Type': type, 'Content-Range': `bytes ${a}-${b}/${st.size}`, 'Accept-Ranges': 'bytes', 'Content-Length': b - a + 1 });
+      res.writeHead(206, Object.assign({ 'Content-Type': type, 'Content-Range': `bytes ${a}-${b}/${st.size}`, 'Accept-Ranges': 'bytes', 'Content-Length': b - a + 1 }, SEC_HEADERS, extra));
       fs.createReadStream(file, { start: a, end: b }).pipe(res);
     } else {
-      res.writeHead(200, { 'Content-Type': type, 'Content-Length': st.size, 'Accept-Ranges': 'bytes', 'Cache-Control': type.startsWith('text/') ? 'no-store' : 'max-age=3600' });
+      res.writeHead(200, Object.assign({ 'Content-Type': type, 'Content-Length': st.size, 'Accept-Ranges': 'bytes', 'Cache-Control': type.startsWith('text/') ? 'no-store' : 'max-age=3600' }, SEC_HEADERS, extra));
       fs.createReadStream(file).pipe(res);
     }
+  });
+}
+
+// HTML stránky: každá odpověď dostane jednorázový klíč (nonce) – spustí se jen skripty programu, nic vloženého zvenku
+function serveHtml(res, file) {
+  fs.readFile(file, 'utf8', (err, html) => {
+    if (err) return send(res, 404, { error: 'nenalezeno' });
+    const n = crypto.randomBytes(16).toString('base64');
+    const csp = [`default-src 'self'`, `script-src 'self' 'nonce-${n}'`, `style-src 'self' 'unsafe-inline' https://fonts.googleapis.com`, `font-src 'self' https://fonts.gstatic.com`,
+      `img-src 'self' data: blob:`, `media-src 'self' blob:`, `connect-src 'self'`, `frame-src 'self'`, `worker-src 'self' blob:`, `object-src 'none'`, `base-uri 'none'`, `form-action 'self'`, `frame-ancestors 'self'`].join('; ');
+    const b = Buffer.from(html.replace(/<script(?=[\s>])/g, `<script nonce="${n}"`));
+    res.writeHead(200, Object.assign({ 'Content-Type': 'text/html; charset=utf-8', 'Content-Length': b.length, 'Cache-Control': 'no-store', 'Content-Security-Policy': csp }, SEC_HEADERS));
+    res.end(b);
   });
 }
 
@@ -103,10 +124,17 @@ function saveDb(obj, o = {}) {
 }
 const today = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
 function played(id) {
-  id = String(id || '').slice(0, 80); if (!id) return;
+  id = String(id || '').slice(0, 80); if (!/^[A-Za-z0-9_-]+$/.test(id) || id === '__proto__') return;
   const a = history[id] = history[id] || [], d = today();
   if (!a.includes(d)) { a.push(d); a.sort(); if (a.length > 60) a.splice(0, a.length - 60); writeJSON(HIST_FILE, history); soonSync(); }
 }
+
+/* ---------- odposlechy (WING) ---------- */
+let mon = Object.assign({ ip: '', port: 2223, people: [], groups: [], max: 0, masterMax: 0, lock: false }, readJSON(MON_FILE, {}));
+const wing = makeWing(() => mon);
+const monCache = new Map();
+async function monRead(bus) { const c = monCache.get(bus); if (c && Date.now() - c.t < 700) return c.v; const v = await wing.readBus(bus); monCache.set(bus, { t: Date.now(), v }); return v; }
+const monPublic = () => ({ configured: !!(mon.ip && mon.people.length), lock: !!mon.lock, max: mon.max, masterMax: mon.masterMax, people: mon.people.map(x => ({ name: x.name, bus: x.bus })), groups: mon.groups.map(g => g.name) });
 
 /* ---------- týmová databáze ---------- */
 let team = readJSON(CLOUD_FILE, null);
@@ -206,7 +234,8 @@ function openUrl(url, mode, o = {}) {
     if (p) outputs[name] = p; return !!p;
   }
   if (openBrowser([...base, '--new-window', url])) return true;
-  if (process.platform === 'win32') { spawn('cmd', ['/c', 'start', '', url], { detached: true, stdio: 'ignore' }).unref(); return true; }
+  // bez příkazového řádku (cmd by vykonal znaky & | ^ v adrese)
+  if (process.platform === 'win32' && /^http:\/\/localhost:\d+\/[\w\/?=&%.-]*$/.test(url)) { spawn('rundll32', ['url.dll,FileProtocolHandler', url], { detached: true, stdio: 'ignore' }).unref(); return true; }
   return false;
 }
 
@@ -252,12 +281,14 @@ async function applyUpdate() {
   try {
     const files = unzip(await fetchBuf(updZip()));
     const root = files.length && files[0].name.includes('/') ? files[0].name.split('/')[0] + '/' : '';
-    const ok = rel => /^zakladna\/(web\/)?[^/]+$/.test(rel) && !/mock-pco\.js$/.test(rel) || /^(NAVOD\.txt|Povolit-telefon\.bat|Vytvorit-zastupce\.bat)$/.test(rel);
+    // jen známá místa; žádné „..“, zpětná lomítka ani disky (ochrana proti zápisu mimo složku programu)
+    const ok = rel => !/[\\:]|(^|\/)\.\.?(\/|$)/.test(rel) && (/^zakladna\/(web\/)?[\w.-]+$/.test(rel) && !/mock-pco\.js$/.test(rel) || /^(NAVOD\.txt|Povolit-telefon\.bat|Vytvorit-zastupce\.bat|Spustit\.bat|Test-bezpecnosti\.bat)$/.test(rel));
     const todo = files.map(f => ({ rel: f.name.startsWith(root) ? f.name.slice(root.length) : f.name, data: f.data })).filter(f => f.data && ok(f.rel));
     if (!todo.some(f => f.rel === 'zakladna/server.js')) throw new Error('Balíček aktualizace neobsahuje program');
     const bk = path.join(DATA, 'zalohy', 'program-' + VERSION); fs.mkdirSync(bk, { recursive: true });
     for (const f of todo) {
-      const dest = path.join(APP_ROOT, f.rel); fs.mkdirSync(path.dirname(dest), { recursive: true });
+      const dest = path.resolve(APP_ROOT, f.rel); if (!dest.startsWith(path.resolve(APP_ROOT) + path.sep)) continue;
+      fs.mkdirSync(path.dirname(dest), { recursive: true });
       if (fs.existsSync(dest)) { const b = path.join(bk, f.rel); fs.mkdirSync(path.dirname(b), { recursive: true }); fs.copyFileSync(dest, b); }
       const tmp = dest + '.new'; fs.writeFileSync(tmp, f.data); fs.renameSync(tmp, dest);
     }
@@ -270,12 +301,42 @@ async function applyUpdate() {
 const PAGES = { '/studio': 'studio.html', '/live': 'live.html', '/vystup': 'vystup.html', '/telefon': 'telefon.html', '/napoveda': 'napoveda.html', '/shared.js': 'shared.js', '/icon.png': 'icon.png', '/manifest.json': 'manifest.json' };
 const LAN_OK = new Set(['/vystup', '/telefon', '/shared.js', '/icon.png', '/manifest.json']);
 
+/* ---------- ochrana ---------- */
+// 1) Host: jen adresy tohoto počítače (brání útoku „DNS rebinding“ z cizí webové stránky)
+let hostCache = { t: 0, set: new Set() };
+function hostOk(h) {
+  if (Date.now() - hostCache.t > 30000) { hostCache = { t: Date.now(), set: new Set(['localhost', '127.0.0.1', '[::1]', os.hostname().toLowerCase(), ...ips(), ...ipsNamed().map(x => x.split(': ')[1])].map(x => x + ':' + PORT)) }; }
+  return hostCache.set.has(String(h || '').toLowerCase());
+}
+// 2) Odkud přišel požadavek: cizí web nesmí na základnu nic posílat (CSRF)
+function sameSite(req) {
+  const sfs = req.headers['sec-fetch-site'];
+  if (sfs && !['same-origin', 'none'].includes(sfs)) return false;
+  const o = req.headers.origin; if (!o) return true; if (o === 'null') return false;
+  try { return hostOk(new URL(o).host); } catch (e) { return false; }
+}
+// 3) PIN: po 8 chybách z jedné adresy pauza 10 minut (4 číslice se jinak dají uhodnout za pár vteřin)
+const pinFails = new Map();
+function pinCheck(req) {
+  const ip = req.socket.remoteAddress, f = pinFails.get(ip) || { n: 0, until: 0 };
+  if (f.until > Date.now()) return 'blocked';
+  const given = Buffer.from(String(req.headers['x-pin'] || '')), ok = given.length === PIN.length && crypto.timingSafeEqual(given, Buffer.from(PIN));
+  if (ok) { pinFails.delete(ip); return 'ok'; }
+  f.n++; if (f.n >= 8) { f.until = Date.now() + 10 * 60000; f.n = 0; console.log(`   ! Zablokováno na 10 min: příliš mnoho špatných PINů z ${ip}`); }
+  pinFails.set(ip, f); return 'bad';
+}
+const ID = /^[A-Za-z0-9_-]{1,80}$/;
+const OPEN_PATH = /^\/(studio|live|vystup|telefon|napoveda)(\?[\w=&%.-]*)?$/;
+
 const server = http.createServer(async (req, res) => {
-  const u = new URL(req.url, 'http://x'), p = decodeURIComponent(u.pathname), local = isLocal(req), m = req.method;
+  let u, p; const local = isLocal(req), m = req.method;
+  try { u = new URL(req.url, 'http://x'); p = decodeURIComponent(u.pathname); } catch (e) { return send(res, 400, { error: 'Neplatná adresa' }); }
+  if (!hostOk(req.headers.host)) return send(res, 421, 'Neznámá adresa základny.', 'text/plain; charset=utf-8');
+  if ((p.startsWith('/api/') || m !== 'GET') && !sameSite(req)) { console.log('   ! Zablokován požadavek z cizí stránky: ' + (req.headers.origin || req.headers['sec-fetch-site'])); return send(res, 403, { error: 'Požadavek z cizí stránky byl zablokován.' }); }
   try {
     if (p === '/') { res.writeHead(302, { Location: local ? '/studio' : '/telefon' }); return res.end(); }
-    if (PAGES[p]) { if (!local && !LAN_OK.has(p)) return send(res, 403, 'Jen na počítači se základnou.', 'text/plain; charset=utf-8'); return serveFile(req, res, path.join(WEB, PAGES[p])); }
-    if (p.startsWith('/media/')) { const f = path.join(MEDIA, path.basename(p)); return serveFile(req, res, f); }
+    if (PAGES[p]) { if (!local && !LAN_OK.has(p)) return send(res, 403, 'Jen na počítači se základnou.', 'text/plain; charset=utf-8'); if (PAGES[p].endsWith('.html')) return serveHtml(res, path.join(WEB, PAGES[p])); return serveFile(req, res, path.join(WEB, PAGES[p])); }
+    if (p.startsWith('/media/')) { const f = path.join(MEDIA, path.basename(p)); if (!/^(video|image)\//.test(MIME[path.extname(f).toLowerCase()] || '') || /\.svg$/i.test(f)) return send(res, 404, {}); return serveFile(req, res, f, { 'Content-Security-Policy': "default-src 'none'; sandbox" }); }
 
     /* veřejné pro telefon a výstupy v síti */
     if (p === '/api/live/stream') {
@@ -284,18 +345,47 @@ const server = http.createServer(async (req, res) => {
       clients.add(res); req.on('close', () => clients.delete(res)); return;
     }
     if (p === '/api/live/state' && m === 'GET') return send(res, 200, liveState);
-    if (p === '/api/pin') return send(res, 200, { ok: req.headers['x-pin'] === PIN });
+    if (p === '/api/pin') { const r = pinCheck(req); return send(res, r === 'blocked' ? 429 : 200, { ok: r === 'ok', blocked: r === 'blocked' }); }
     if (p === '/api/live/cmd' && m === 'POST') {
-      if (!local && req.headers['x-pin'] !== PIN) return send(res, 403, { ok: false });
+      if (!local) { const r = pinCheck(req); if (r !== 'ok') return send(res, r === 'blocked' ? 429 : 403, { ok: false }); }
       const c = JSON.parse((await readBody(req, 4000)).toString() || '{}');
       const cmd = { c: String(c.c || '').replace(/[^a-z]/g, '').slice(0, 12), a: String(c.a || '').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 40), t: Date.now() };
       broadcast('cmd', cmd); return send(res, 200, { ok: true });
     }
 
+    if (p.startsWith('/api/mon/')) { // odposlechy z telefonu (s PINem)
+      if (!local) { const r = pinCheck(req); if (r !== 'ok') return send(res, r === 'blocked' ? 429 : 403, { ok: false }); }
+      if (p === '/api/mon/config' && m === 'GET') return send(res, 200, monPublic());
+      const bus = +u.searchParams.get('bus');
+      if ((p === '/api/mon/state' || p === '/api/mon/set') && !mon.people.some(x => +x.bus === bus)) return send(res, 400, { error: 'Neznámý odposlech' });
+      if (p === '/api/mon/state' && m === 'GET') { const v = await monRead(bus); return send(res, 200, Object.assign({ lock: !!mon.lock }, v)); }
+      if (p === '/api/mon/set' && m === 'POST') {
+        if (mon.lock) return send(res, 423, { error: 'Odposlechy jsou zamčené zvukařem.' });
+        const o = JSON.parse((await readBody(req, 2000)).toString()); const db = Math.max(-144, Math.min(10, +o.db));
+        if (!isFinite(db)) return send(res, 400, {});
+        if (o.g === 'm') wing.setMaster(bus, db); else wing.setGroup(bus, +o.g, db);
+        monCache.delete(bus); return send(res, 200, { ok: true });
+      }
+      if (!local) return send(res, 403, { error: 'Jen na počítači se základnou.' });
+      if (p === '/api/mon/setup') {
+        if (m === 'GET') return send(res, 200, mon);
+        if (m === 'POST') { const o = JSON.parse((await readBody(req, 20000)).toString());
+          mon = { ip: String(o.ip || '').trim().slice(0, 60), port: +o.port || 2223, max: Math.min(10, +o.max || 0), masterMax: Math.min(10, +o.masterMax || 0), lock: !!o.lock,
+            people: (o.people || []).filter(x => x.name && +x.bus).slice(0, 16).map(x => ({ name: String(x.name).slice(0, 30), bus: Math.max(1, Math.min(16, +x.bus)) })),
+            groups: (o.groups || []).filter(g => g.name).slice(0, 10).map(g => ({ name: String(g.name).slice(0, 20), ch: [...new Set((g.ch || []).map(Number).filter(n => n >= 1 && n <= 48))] })) };
+          writeJSON(MON_FILE, mon); monCache.clear(); return send(res, 200, { ok: true }); }
+      }
+      if (p === '/api/mon/test') return send(res, 200, { ok: await wing.test() });
+      if (p === '/api/mon/names') return send(res, 200, await wing.names());
+      return send(res, 404, {});
+    }
+
     /* dál jen z tohoto počítače */
     if (!local) return send(res, 403, { error: 'Jen na počítači se základnou.' });
     if (p === '/api/update/check') { try { return send(res, 200, await checkUpdate()); } catch (e) { return send(res, 200, { current: VERSION, configured: true, error: e.message }); } }
+    if (TEST_MODE && ['/api/update/apply', '/api/display/extend', '/api/open', '/api/open-folder', '/api/close-outputs', '/api/team/connect', '/api/team/sync'].includes(p)) return send(res, 200, { ok: false, test: true });
     if (p === '/api/update/apply' && m === 'POST') { const r = await applyUpdate(); send(res, 200, r); setTimeout(() => process.exit(3), 600); return; }
+    if (p === '/api/qr') { const t = String(u.searchParams.get('t') || '').slice(0, 200); return send(res, 200, qr.svg(t), 'image/svg+xml'); }
     if (p === '/api/info') return send(res, 200, { version: VERSION, port: PORT, pin: PIN, ips: ips(), nets: ipsNamed(), browser: !!BROWSER, platform: process.platform, data: DATA });
     if (p === '/api/db') {
       if (m === 'GET') return send(res, 200, Object.assign({}, db || {}, { _rev: rev }));
@@ -309,7 +399,8 @@ const server = http.createServer(async (req, res) => {
     }
     if (p === '/api/db/rev') return send(res, 200, { rev, team: teamStatus() });
     if (p === '/api/set/add' && m === 'POST') { // z živého pultu: přidat píseň do setu
-      const o = JSON.parse((await readBody(req)).toString()), d = JSON.parse(JSON.stringify(db || {}));
+      const o = JSON.parse((await readBody(req, 4000)).toString()), d = JSON.parse(JSON.stringify(db || {}));
+      if (!ID.test(String(o.set)) || !ID.test(String(o.id))) return send(res, 400, {});
       const st = (d.sets || []).find(x => x.id === o.set), sg = (d.lib || []).find(x => x.id === o.id);
       if (!st || !sg) return send(res, 404, { error: 'Set nebo píseň nenalezena' });
       st.ids = (st.ids || []).filter(x => x !== o.id); st.ids.splice(Math.max(0, Math.min(+o.pos || 0, st.ids.length)), 0, o.id);
@@ -317,7 +408,18 @@ const server = http.createServer(async (req, res) => {
     }
     if (p === '/api/history') {
       if (m === 'GET') return send(res, 200, history);
-      if (m === 'POST') { const o = JSON.parse((await readBody(req, 4000)).toString()); played(o.id); return send(res, 200, { ok: true }); }
+      if (m === 'POST') { const o = JSON.parse((await readBody(req, 4000)).toString()); played(String(o.id || '')); return send(res, 200, { ok: true }); }
+    }
+    if (p === '/api/settings/band' && m === 'POST') { // volby obrazovky kapely (z živého pultu)
+      const o = JSON.parse((await readBody(req, 4000)).toString()), d = JSON.parse(JSON.stringify(db || {})), b = o.band || {}, band = {};
+      for (const k of ['clock', 'timer', 'chords', 'rep', 'vclick']) if (k in b) band[k] = !!b[k];
+      if (isFinite(+b.size)) band.size = Math.max(.6, Math.min(1.6, +b.size));
+      d.settings = Object.assign({}, d.settings, { band }); saveDb(d); return send(res, 200, { ok: true });
+    }
+    if (p === '/api/display/extend' && m === 'POST') { // Windows: přepnout na „Rozšířit tyto obrazovky“
+      if (process.platform !== 'win32') return send(res, 200, { ok: false, error: 'Jen ve Windows' });
+      require('child_process').exec('DisplaySwitch.exe /extend', { windowsHide: true }, e => {});
+      return send(res, 200, { ok: true });
     }
     if (p === '/api/team/status') return send(res, 200, teamStatus());
     if (p === '/api/team/sql') return send(res, 200, { sql: cloud.SQL });
@@ -333,8 +435,8 @@ const server = http.createServer(async (req, res) => {
       team = c; writeJSON(CLOUD_FILE, team);
       await runSync(); return send(res, 200, Object.assign(teamStatus(), { invite: cloud.makeInvite(team) }));
     }
-    if (p === '/api/live/state' && m === 'POST') { liveState = JSON.parse((await readBody(req)).toString()); broadcast('state', liveState); return send(res, 200, { ok: true }); }
-    if (p === '/api/open' && m === 'POST') { const o = JSON.parse((await readBody(req)).toString()); return send(res, 200, { ok: openUrl(`http://localhost:${PORT}${o.path || '/'}`, o.mode, o) }); }
+    if (p === '/api/live/state' && m === 'POST') { liveState = JSON.parse((await readBody(req, 2e6)).toString()); broadcast('state', liveState); return send(res, 200, { ok: true }); }
+    if (p === '/api/open' && m === 'POST') { const o = JSON.parse((await readBody(req, 4000)).toString()); if (!OPEN_PATH.test(String(o.path || ''))) return send(res, 400, { error: 'Neplatná stránka' }); return send(res, 200, { ok: openUrl(`http://localhost:${PORT}${o.path}`, ['app', 'window', 'output'].includes(o.mode) ? o.mode : 'window', o) }); }
     if (p === '/api/close-outputs' && m === 'POST') { for (const k in outputs) { try { outputs[k].kill(); } catch (e) {} delete outputs[k]; } return send(res, 200, { ok: true }); }
 
     if (p === '/api/media') {
@@ -344,13 +446,13 @@ const server = http.createServer(async (req, res) => {
       }
       if (m === 'POST') {
         const orig = safeName(u.searchParams.get('name')), ext = path.extname(orig).toLowerCase();
-        if (!MIME[ext] || !/^(video|image)/.test(MIME[ext])) return send(res, 400, { error: 'Podporované jsou MP4, WebM, MOV, PNG, JPG, GIF a WebP.' });
+        if (!MIME[ext] || !/^(video|image)/.test(MIME[ext]) || ext === '.svg') return send(res, 400, { error: 'Podporované jsou MP4, WebM, MOV, PNG, JPG, GIF a WebP.' });
         let name = orig, i = 1; while (fs.existsSync(path.join(MEDIA, name))) name = path.basename(orig, ext) + ' (' + (++i) + ')' + ext;
         const ws = fs.createWriteStream(path.join(MEDIA, name)); req.pipe(ws);
         ws.on('finish', () => send(res, 200, { ok: true, name, url: '/media/' + encodeURIComponent(name), kind: /^image/.test(MIME[ext]) ? 'image' : 'video' }));
         ws.on('error', e => send(res, 500, { error: e.message })); return;
       }
-      if (m === 'DELETE') { const f = path.join(MEDIA, path.basename(u.searchParams.get('name') || '')); try { fs.unlinkSync(f); } catch (e) {} return send(res, 200, { ok: true }); }
+      if (m === 'DELETE') { const nm = path.basename(u.searchParams.get('name') || ''); if (!nm || nm.startsWith('.')) return send(res, 400, {}); const f = path.join(MEDIA, nm); try { fs.unlinkSync(f); } catch (e) {} return send(res, 200, { ok: true }); }
     }
     if (p === '/api/save-file' && m === 'POST') { // uložení exportu do složky data/export
       const dir = path.join(DATA, 'export'); fs.mkdirSync(dir, { recursive: true });
@@ -384,7 +486,7 @@ const server = http.createServer(async (req, res) => {
 
     send(res, 404, { error: 'nenalezeno' });
   } catch (e) {
-    send(res, e.code >= 400 && e.code < 600 ? e.code : 500, { error: e.message || String(e) });
+    if (!res.headersSent) send(res, e instanceof SyntaxError ? 400 : e.code >= 400 && e.code < 600 ? e.code : 500, { error: e instanceof SyntaxError ? 'Neplatná data' : e.message || String(e) });
   }
 });
 
@@ -395,6 +497,7 @@ server.on('error', e => {
 server.listen(PORT, '0.0.0.0', () => {
   console.log('\n  ==========================================');
   console.log(`   WHYUS PRO ${VERSION} – základna běží`);
+  if (TEST_MODE) console.log('   *** TESTOVACÍ REŽIM (bezpečnostní test) – oddělená data, nic se neotevírá ani neaktualizuje ***');
   console.log('  ==========================================');
   console.log(`   Studio:   http://localhost:${PORT}/studio`);
   for (const ip of ips()) console.log(`   Telefon:  http://${ip}:${PORT}/telefon`);
