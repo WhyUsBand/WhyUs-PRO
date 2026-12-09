@@ -29,6 +29,12 @@ jobs:
         with:
           category: /language:javascript-typescript
           output: sarif-results
+      - name: Souhrn nálezů
+        run: |
+          for f in sarif-results/*.sarif; do
+            echo "Nálezů: $(jq '[.runs[].results[]] | length' "$f")"
+            jq -r '.runs[] | (.tool.driver.rules // []) as $r | .results[] | . as $x | ($r[] | select(.id == $x.ruleId) | .properties["security-severity"] // "?") as $sev | "[\($sev)] \(.ruleId) \(.locations[0].physicalLocation.artifactLocation.uri):\(.locations[0].physicalLocation.region.startLine) - \(.message.text[0:160])"' "$f" | tee -a "$GITHUB_STEP_SUMMARY"
+          done
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: codeql-sarif
