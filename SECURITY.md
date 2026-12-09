@@ -1,7 +1,11 @@
 # Bezpečnost WhyUs PRO
 
-## Nahlášení chyby
-Bezpečnostní chybu prosím nehlaste veřejně v Issues. Použijte **Security → Report a vulnerability** v tomto repozitáři (soukromé hlášení), nebo napište správci kapely.
+## Reporting a vulnerability / Nahlášení chyby
+Please do **not** report security vulnerabilities in public issues. Use private vulnerability reporting:
+https://github.com/WhyUsBand/WhyUs-PRO/security/advisories/new
+
+Bezpečnostní chybu prosím nehlaste veřejně v Issues. Použijte soukromé hlášení přes odkaz výše (**Security → Report a vulnerability**).
+Na hlášení odpovíme do 7 dnů, opravu vydáme co nejdřív (obvykle do 30 dnů) a po vydání opravy chybu zveřejníme (coordinated disclosure).
 
 ## Podporované verze
 Opravy dostává vždy jen nejnovější verze. Program se aktualizuje sám (zelená lišta ve Studiu).
