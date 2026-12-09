@@ -750,7 +750,7 @@ $('ver').onclick=()=>checkUpd(true);
 $('updGo').onclick=()=>twoStep($('updGo'),'Opravdu? Klikněte znovu',async()=>{
   $('updGo').disabled=true;$('updT').textContent='Stahuji a instaluji…';
   try{await flush();}catch(e){}
-  try{await api('/api/update/apply',{method:'POST'});}catch(e){$('updT').textContent='Aktualizace selhala: '+e.message;$('updGo').disabled=false;return;}
+  try{const r=await api('/api/update/apply',{method:'POST'});if(r&&r.ok===false)throw new Error(r.error||'neznámá chyba');}catch(e){$('updT').textContent='Aktualizace selhala: '+e.message;$('updGo').disabled=false;return;}
   $('updT').textContent='Restartuji…';const want=updInfo.latest;
   for(let k=0;k<60;k++){await new Promise(r=>setTimeout(r,1000));try{const i=await api('/api/info');if(i.version===want){location.reload();return;}}catch(e){}}
   $('updT').textContent='Restart trvá dlouho – zkontrolujte černé okno základny.';

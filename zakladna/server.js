@@ -332,7 +332,7 @@ const server = http.createServer(async (req, res) => {
   let u, p; const local = isLocal(req), m = req.method;
   try { u = new URL(req.url, 'http://x'); p = decodeURIComponent(u.pathname); } catch (e) { return send(res, 400, { error: 'Neplatná adresa' }); }
   if (!hostOk(req.headers.host)) return send(res, 421, 'Neznámá adresa základny.', 'text/plain; charset=utf-8');
-  if ((p.startsWith('/api/') || m !== 'GET') && !sameSite(req)) { console.log('   ! Zablokován požadavek z cizí stránky: ' + String(req.headers.origin || req.headers['sec-fetch-site'] || '').replace(/[^\w:/.-]/g, '?').slice(0, 100)); return send(res, 403, { error: 'Požadavek z cizí stránky byl zablokován.' }); }
+  if ((p.startsWith('/api/') || m !== 'GET') && !sameSite(req)) { console.log('   ! Zablokován požadavek z cizí webové stránky.'); return send(res, 403, { error: 'Požadavek z cizí stránky byl zablokován.' }); }
   try {
     if (p === '/') { res.writeHead(302, { Location: local ? '/studio' : '/telefon' }); return res.end(); }
     if (PAGES[p]) { if (!local && !LAN_OK.has(p)) return send(res, 403, 'Jen na počítači se základnou.', 'text/plain; charset=utf-8'); if (PAGES[p].endsWith('.html')) return serveHtml(res, path.join(WEB, PAGES[p])); return serveFile(req, res, path.join(WEB, PAGES[p])); }
@@ -384,7 +384,9 @@ const server = http.createServer(async (req, res) => {
     if (!local) return send(res, 403, { error: 'Jen na počítači se základnou.' });
     if (p === '/api/update/check') { try { return send(res, 200, await checkUpdate()); } catch (e) { return send(res, 200, { current: VERSION, configured: true, error: e.message }); } }
     if (TEST_MODE && ['/api/update/apply', '/api/display/extend', '/api/open', '/api/open-folder', '/api/close-outputs', '/api/team/connect', '/api/team/sync'].includes(p)) return send(res, 200, { ok: false, test: true });
-    if (p === '/api/update/apply' && m === 'POST') { const r = await applyUpdate(); send(res, 200, r); setTimeout(() => process.exit(3), 600); return; }
+    if (p === '/api/update/apply' && m === 'POST') {
+      let r; try { r = await applyUpdate(); } catch (e) { return send(res, 200, { ok: false, error: 'Aktualizace se nepovedla: ' + String(e.message || '').replace(/[\r\n]/g, ' ').slice(0, 200) }); }
+      send(res, 200, r); setTimeout(() => process.exit(3), 600); return; }
     if (p === '/api/qr') { const t = String(u.searchParams.get('t') || '').slice(0, 200); return send(res, 200, qr.svg(t), 'image/svg+xml'); }
     if (p === '/api/info') return send(res, 200, { version: VERSION, port: PORT, pin: PIN, ips: ips(), nets: ipsNamed(), browser: !!BROWSER, platform: process.platform, data: DATA });
     if (p === '/api/db') {
@@ -486,10 +488,10 @@ const server = http.createServer(async (req, res) => {
 
     send(res, 404, { error: 'nenalezeno' });
   } catch (e) {
-    // ven jen srozumitelná zpráva, nikdy výpis chyby (stack trace)
-    const code = e instanceof SyntaxError ? 400 : (e.code >= 400 && e.code < 600 ? e.code : 500);
-    if (code === 500 && !e.userMsg && !/^[A-ZÁ-Ž]/.test(String(e.message || ''))) console.error('   Chyba:', e);
-    if (!res.headersSent) send(res, code, { error: e instanceof SyntaxError ? 'Neplatná data' : (/^[A-ZÁ-Ža-zá-ž][^\n]{0,300}$/.test(String(e.message || '')) && /[ěščřžýáíéůú ]/i.test(String(e.message)) ? String(e.message) : 'Interní chyba základny – podrobnosti jsou v černém okně.') });
+    // ven jen srozumitelná zpráva (chyby Planning Center), nikdy výpis chyby (stack trace)
+    const known = e.code >= 400 && e.code < 600;
+    if (!known && !(e instanceof SyntaxError)) console.error('   Chyba základny: ' + String(e && e.name || 'Error').replace(/[\r\n]/g, ' '));
+    if (!res.headersSent) send(res, e instanceof SyntaxError ? 400 : known ? e.code : 500, { error: e instanceof SyntaxError ? 'Neplatná data' : known ? String(e.message).replace(/[\r\n]/g, ' ').slice(0, 300) : 'Interní chyba základny.' });
   }
 });
 
