@@ -1,1 +1,1 @@
-{"version":"1.3.1","notes":"Obrazovka kapely (hodiny, stopky, velikost, akordy, ↻), klik do sluchátek i na TV, nové rozložení telefonu, odposlechy přes WING, bezpečnostní opravy (OWASP, CodeQL, CSP)."}
+{"version":"1.3.2","notes":"Bezpečnost: 6místný PIN (QR kód ho vyplní sám), firewall jen pro soukromé sítě, omezení počtu připojení."}

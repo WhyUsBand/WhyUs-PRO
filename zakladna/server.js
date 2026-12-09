@@ -31,7 +31,7 @@ const NO_OPEN = process.argv.includes('--no-open');
 // Režim bezpečnostního testu: oddělená data, nic se neotevírá, neaktualizuje ani nepřepíná obrazovky
 const TEST_MODE = process.env.CHVALY_TEST === '1';
 const PCO_MOCK = process.env.PCO_MOCK ? require('./mock-pco.js') : null;
-const PIN = String(crypto.randomInt(1000, 10000));
+const PIN = String(crypto.randomInt(100000, 1000000)); // 6 číslic, nový při každém spuštění
 const APP_ROOT = path.join(ROOT, '..');
 const VERSION = (() => { try { return JSON.parse(fs.readFileSync(path.join(ROOT, 'version.json'), 'utf8')).version; } catch (e) { return '0.0.0'; } })();
 const UPD = (() => { try { return JSON.parse(fs.readFileSync(path.join(ROOT, 'update.json'), 'utf8')); } catch (e) { return {}; } })();
@@ -341,6 +341,7 @@ const server = http.createServer(async (req, res) => {
 
     /* veřejné pro telefon a výstupy v síti */
     if (p === '/api/live/stream') {
+      if (clients.size >= 40) return send(res, 503, { error: 'Příliš mnoho připojených zařízení.' });
       res.writeHead(200, { 'Content-Type': 'text/event-stream; charset=utf-8', 'Cache-Control': 'no-cache', Connection: 'keep-alive', 'X-Accel-Buffering': 'no' });
       res.write('retry: 1000\n\n'); res.write(`event: state\ndata: ${JSON.stringify(liveState)}\n\n`);
       clients.add(res); req.on('close', () => clients.delete(res)); return;
@@ -388,7 +389,7 @@ const server = http.createServer(async (req, res) => {
     if (p === '/api/update/apply' && m === 'POST') {
       let r; try { r = await applyUpdate(); } catch (e) { return send(res, 200, { ok: false, error: 'Aktualizace se nepovedla: ' + String(e.message || '').replace(/[\r\n]/g, ' ').slice(0, 200) }); }
       send(res, 200, r); setTimeout(() => process.exit(3), 600); return; }
-    if (p === '/api/qr') { const t = String(u.searchParams.get('t') || '').slice(0, 200); return send(res, 200, qr.svg(t), 'image/svg+xml'); }
+    if (p === '/api/qr') { const t = String(u.searchParams.get('t') || '').slice(0, 300); return send(res, 200, qr.svg(t), 'image/svg+xml'); }
     if (p === '/api/info') return send(res, 200, { version: VERSION, port: PORT, pin: PIN, ips: ips(), nets: ipsNamed(), browser: !!BROWSER, platform: process.platform, data: DATA });
     if (p === '/api/db') {
       if (m === 'GET') return send(res, 200, Object.assign({}, db || {}, { _rev: rev }));

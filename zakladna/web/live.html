@@ -365,7 +365,7 @@ async function initPhone(){
     else{
       let sel=0;const draw=()=>{$('phUrl').innerHTML=urls.map((u,k)=>`<div data-k="${k}" style="cursor:pointer;padding:2px 0;${k===sel?'color:var(--y);font-weight:700':'opacity:.6'}">${esc(u)}</div>`).join('')+(urls.length>1?'<div class="help">Nejde to? Klikněte na jinou adresu – změní se i QR kód.</div>':'');
         $('phUrl').querySelectorAll('[data-k]').forEach(d=>d.onclick=()=>{sel=+d.dataset.k;draw();qr();});};
-      const qr=()=>{$('qr').innerHTML='';$('qr').hidden=false;const im=new Image(132,132);im.alt='QR kód adresy pro telefon';im.src='/api/qr?t='+encodeURIComponent(urls[sel]);$('qr').appendChild(im);};
+      const qr=()=>{$('qr').innerHTML='';$('qr').hidden=false;const im=new Image(132,132);im.alt='QR kód adresy pro telefon';im.src='/api/qr?t='+encodeURIComponent(urls[sel]+'#pin='+i.pin);$('qr').appendChild(im);};
       draw();qr();}
   }catch(e){$('phUrl').textContent='Základna neodpovídá.';}
   const es=new EventSource('/api/live/stream');

@@ -98,7 +98,7 @@ button.sure{background:var(--f);border-color:var(--f)}
 <div id="rdy" hidden><h2>⚡ Pohotovost</h2><div id="rdyL"></div><p class="help">„+ Jako další“ zařadí píseň hned za tu, která hraje. „▶ Teď“ přepne okamžitě (klepnout 2×).</p><button id="rdyX" style="min-height:64px">Zavřít</button></div>
 <div id="pinBox" hidden>
   <div>Zadejte PIN z obrazovky promítání</div>
-  <input id="pin" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="PIN">
+  <input id="pin" inputmode="numeric" maxlength="6" autocomplete="off" aria-label="PIN">
   <button id="pinOk">Připojit</button>
   <div id="pinErr" style="color:#ff8a9a"></div>
 </div>
@@ -107,6 +107,8 @@ button.sure{background:var(--f);border-color:var(--f)}
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 let pin='';try{pin=localStorage.getItem('chvaly-pin')||'';}catch(e){}
+// PIN z QR kódu (#pin=…): část za # se na server neposílá; hned ji z adresy smažeme
+{const m=/[#&]pin=(\d{4,8})/.exec(location.hash);if(m){pin=m[1];try{localStorage.setItem('chvaly-pin',pin);}catch(e){}history.replaceState(null,'',location.pathname+location.search);}}
 let blocked=false;async function check(p){try{const r=await fetch('/api/pin',{headers:{'X-Pin':p},cache:'no-store'});const j=await r.json();blocked=!!j.blocked;return j.ok;}catch(e){return false;}}
 async function ensure(){if(pin&&await check(pin)){$('pinBox').hidden=true;return;}$('pinBox').hidden=false;$('pin').focus();}
 $('pinOk').onclick=async()=>{const p=$('pin').value.trim();if(await check(p)){pin=p;try{localStorage.setItem('chvaly-pin',p);}catch(e){}$('pinBox').hidden=true;$('pinErr').textContent='';if(typeof monInit==='function')monInit();}else $('pinErr').textContent=blocked?'Příliš mnoho pokusů. Zkuste to za 10 minut.':'Špatný PIN';};
