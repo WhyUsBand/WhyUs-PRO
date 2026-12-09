@@ -284,7 +284,7 @@ dialog .btns{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
 {
 const {BUILTIN,bgState,esc,strip,TYPE,secName,SECCOL,parseSong,chordLine,buildSlides,pcoToSong,safeName,toTxt,toCho,toXml,toBook,STAGE_HTML,BAND_HTML}=CH;
 const $=id=>document.getElementById(id);
-const css=c=>`rgb(${c})`;
+const css=c=>`rgb(${(Array.isArray(c)?c:[0,0,0]).slice(0,3).map(v=>Math.max(0,Math.min(255,Math.round(+v)||0))).join(',')})`;
 const uid=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const newSong=(title,bg)=>({id:uid('s'),title:title||'Nová píseň',author:'',key:'',bpm:0,bg:bg||'b1',arr:'',text:''});
 function toast(m){const t=$('toast');t.textContent=m;t.style.display='block';clearTimeout(t._h);t._h=setTimeout(()=>t.style.display='none',7000);}
@@ -375,7 +375,7 @@ document.addEventListener('keydown',studioKey);
 function selectSong(id){if(!byId(id))return;S.cur=id;save();renderSet();renderLib();fillEditor();rebuild(false);}
 
 /* ================= SEZNAMY ================= */
-const swatch=b=>b.type==='media'?(b.files&&b.files.all&&b.files.all.kind==='image'?`center/cover url("${b.files.all.url}")`:'repeating-linear-gradient(45deg,#333 0 4px,#555 4px 8px)'):`linear-gradient(${css(b.pal[0])},${css(b.pal[1])},${css(b.pal[2])})`;
+const swatch=b=>b.type==='media'?(b.files&&b.files.all&&b.files.all.kind==='image'?`center/cover url('/media/${encodeURIComponent(String(b.files.all.name||'').replace(/^.*[\\/]/,''))}')`:'repeating-linear-gradient(45deg,#333 0 4px,#555 4px 8px)'):`linear-gradient(${css(b.pal[0])},${css(b.pal[1])},${css(b.pal[2])})`;
 const lineCount=s=>Object.values(parseSong(s.text).secs).reduce((a,x)=>a+x.lines.length,0);
 function songItem(s,i,o){const b=bgById(s.bg),nl=lineCount(s);
   return`<div class="song${s.id===S.cur?' sel':''}" data-id="${esc(s.id)}"${o.drag?` draggable="true" data-i="${i}"`:''}>${o.drag?'<span class="hd" title="Přetáhnout">⋮⋮</span><span class="no">'+(i+1)+'</span>':''}<span class="sw" style="background:${swatch(b)}"></span><span class="tt">${esc(s.title)}${s.pco?'<span class="pill">PC</span>':''}<small>${nl?nl+' řádků':'bez textu'}${s.key?' · '+esc(s.key):''}${s.bpm?' · '+esc(s.bpm)+' BPM':''} · ${esc(b.n)}</small></span>${o.btn||''}</div>`;}
@@ -486,10 +486,10 @@ function renderBgs(){
 }
 const hex=c=>'#'+c.map(v=>(+v).toString(16).padStart(2,'0')).join('');
 const unhex=h=>[1,3,5].map(p=>parseInt(h.substr(p,2),16));
-function rgbBlock(b,label,key,i,ro){const c=(i==null?b[key]:b[key][i])||[17,17,17];
+function rgbBlock(b,label,key,i,ro){const c=((i==null?b[key]:b[key][i])||[17,17,17]).slice(0,3).map(v=>Math.max(0,Math.min(255,Math.round(+v)||0)));
   return`<div class="rgb"><div class="hd2"><input type="color" value="${hex(c)}" data-k="${key}" data-i="${i==null?'':i}" ${ro?'disabled':''} aria-label="${esc(label)}"><b style="flex:1">${esc(label)}</b><span class="help">${c.join(', ')}</span></div>`+
     ['r','g','b'].map((ch,j)=>`<label class="sl ${ch}"><span>${ch.toUpperCase()}</span><input type="range" min="0" max="255" value="${c[j]}" data-k="${key}" data-i="${i==null?'':i}" data-j="${j}" ${ro?'disabled':''}><output>${c[j]}</output></label>`).join('')+'</div>';}
-const rng=(b,lab,k,min,max,st,ro,def)=>`<label class="sl wide"><span>${lab}</span><input type="range" min="${min}" max="${max}" step="${st}" value="${b[k]??def}" data-p="${k}" ${ro?'disabled':''}><output>${(+(b[k]??def)).toFixed(2)}</output></label>`;
+const rng=(b,lab,k,min,max,st,ro,def)=>`<label class="sl wide"><span>${lab}</span><input type="range" min="${min}" max="${max}" step="${st}" value="${+(b[k]??def)||0}" data-p="${k}" ${ro?'disabled':''}><output>${(+(b[k]??def)||0).toFixed(2)}</output></label>`;
 function textBlock(b,ro){return`<h2>Text</h2><div class="fld" style="margin-bottom:8px"><label>Písmo</label><select data-t="font" ${ro?'disabled':''}>${[['mono','JetBrains Mono (strojové)'],['sans','Manrope (moderní)'],['serif','Playfair (patkové)'],['cond','Oswald (úzké)']].map(([v,n])=>`<option value="${v}"${(b.font||'mono')===v?' selected':''}>${n}</option>`).join('')}</select>
   <label>Velká písmena</label><select data-t="upper" ${ro?'disabled':''}><option value="1"${b.upper!==false?' selected':''}>ano</option><option value="0"${b.upper===false?' selected':''}>ne</option></select></div>`+rng(b,'Velikost textu','size',4,10,.1,ro,6.6)+rgbBlock(b,'Barva textu','ink',null,ro);}
 function mediaPick(b,k,label){const f=b.files&&b.files[k];
@@ -501,7 +501,7 @@ const BPS={ropes:[['rSpd','Rychlost pohybu',0,100,1,'pct'],['rGlow','Záření a
   snow:[['sN','Hustota',20,220,10,'n'],['sSpd','Rychlost padání',0,100,1,'pct'],['sSz','Velikost vloček',1,4,.5,'n']]};
 function bpBlock(b,base,ro){const bp=Object.assign({},CH.BP_DEFAULT,b.bp||{});let h='';
   if(base==='geo')h+=`<div class="fld" style="margin-bottom:6px"><label>Tvar</label><select data-bps="gShape" ${ro?'disabled':''}>${[['circle','Kruh'],['square','Čtverec'],['tri','Trojúhelník']].map(([v,n])=>`<option value="${v}"${bp.gShape===v?' selected':''}>${n}</option>`).join('')}</select></div>`;
-  h+=BPS[base].map(([k,l,mn,mx,st,f])=>`<label class="sl wide"><span>${l}</span><input type="range" min="${mn}" max="${mx}" step="${st}" value="${bp[k]}" data-bp="${k}" data-f="${f}" ${ro?'disabled':''}><output>${BPF[f](bp[k])}</output></label>`).join('');
+  h+=BPS[base].map(([k,l,mn,mx,st,f])=>`<label class="sl wide"><span>${l}</span><input type="range" min="${mn}" max="${mx}" step="${st}" value="${+bp[k]||0}" data-bp="${k}" data-f="${f}" ${ro?'disabled':''}><output>${esc(BPF[f](+bp[k]||0))}</output></label>`).join('');
   if(base==='snow')h+=`<div class="fld" style="margin-bottom:6px"><label>Záře vloček</label><select data-bps="sHalo" ${ro?'disabled':''}><option value="1"${bp.sHalo!==false?' selected':''}>ano</option><option value="0"${bp.sHalo===false?' selected':''}>ne</option></select></div>`;
   if(base==='ropes'||base==='lines')h+=`<p class="help" style="margin:2px 0 8px">Nad 100 % začne ze záře stoupat kouř. Barva záře se bere z palety a mění se podle části písně.</p>`;
   return h;}

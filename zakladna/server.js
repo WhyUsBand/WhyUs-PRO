@@ -322,7 +322,7 @@ function pinCheck(req) {
   if (f.until > Date.now()) return 'blocked';
   const given = Buffer.from(String(req.headers['x-pin'] || '')), ok = given.length === PIN.length && crypto.timingSafeEqual(given, Buffer.from(PIN));
   if (ok) { pinFails.delete(ip); return 'ok'; }
-  f.n++; if (f.n >= 8) { f.until = Date.now() + 10 * 60000; f.n = 0; console.log(`   ! Zablokováno na 10 min: příliš mnoho špatných PINů z ${ip}`); }
+  f.n++; if (f.n >= 8) { f.until = Date.now() + 10 * 60000; f.n = 0; console.log(`   ! Zablokováno na 10 min: příliš mnoho špatných PINů z ${String(ip).replace(/[^\w:.]/g, '?')}`); }
   pinFails.set(ip, f); return 'bad';
 }
 const ID = /^[A-Za-z0-9_-]{1,80}$/;
@@ -332,7 +332,7 @@ const server = http.createServer(async (req, res) => {
   let u, p; const local = isLocal(req), m = req.method;
   try { u = new URL(req.url, 'http://x'); p = decodeURIComponent(u.pathname); } catch (e) { return send(res, 400, { error: 'Neplatná adresa' }); }
   if (!hostOk(req.headers.host)) return send(res, 421, 'Neznámá adresa základny.', 'text/plain; charset=utf-8');
-  if ((p.startsWith('/api/') || m !== 'GET') && !sameSite(req)) { console.log('   ! Zablokován požadavek z cizí stránky: ' + (req.headers.origin || req.headers['sec-fetch-site'])); return send(res, 403, { error: 'Požadavek z cizí stránky byl zablokován.' }); }
+  if ((p.startsWith('/api/') || m !== 'GET') && !sameSite(req)) { console.log('   ! Zablokován požadavek z cizí stránky: ' + String(req.headers.origin || req.headers['sec-fetch-site'] || '').replace(/[^\w:/.-]/g, '?').slice(0, 100)); return send(res, 403, { error: 'Požadavek z cizí stránky byl zablokován.' }); }
   try {
     if (p === '/') { res.writeHead(302, { Location: local ? '/studio' : '/telefon' }); return res.end(); }
     if (PAGES[p]) { if (!local && !LAN_OK.has(p)) return send(res, 403, 'Jen na počítači se základnou.', 'text/plain; charset=utf-8'); if (PAGES[p].endsWith('.html')) return serveHtml(res, path.join(WEB, PAGES[p])); return serveFile(req, res, path.join(WEB, PAGES[p])); }
@@ -486,7 +486,10 @@ const server = http.createServer(async (req, res) => {
 
     send(res, 404, { error: 'nenalezeno' });
   } catch (e) {
-    if (!res.headersSent) send(res, e instanceof SyntaxError ? 400 : e.code >= 400 && e.code < 600 ? e.code : 500, { error: e instanceof SyntaxError ? 'Neplatná data' : e.message || String(e) });
+    // ven jen srozumitelná zpráva, nikdy výpis chyby (stack trace)
+    const code = e instanceof SyntaxError ? 400 : (e.code >= 400 && e.code < 600 ? e.code : 500);
+    if (code === 500 && !e.userMsg && !/^[A-ZÁ-Ž]/.test(String(e.message || ''))) console.error('   Chyba:', e);
+    if (!res.headersSent) send(res, code, { error: e instanceof SyntaxError ? 'Neplatná data' : (/^[A-ZÁ-Ža-zá-ž][^\n]{0,300}$/.test(String(e.message || '')) && /[ěščřžýáíéůú ]/i.test(String(e.message)) ? String(e.message) : 'Interní chyba základny – podrobnosti jsou v černém okně.') });
   }
 });
 
