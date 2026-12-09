@@ -326,6 +326,7 @@ function pinCheck(req) {
   pinFails.set(ip, f); return 'bad';
 }
 const ID = /^[A-Za-z0-9_-]{1,80}$/;
+const API_NAMES = new Set(['/api/db', '/api/media', '/api/pco/plan', '/api/pco/plans', '/api/pco/service_types', '/api/pco/token', '/api/team/connect', '/api/team/sync', '/api/update/check', '/api/live/state', '/api/save-file', '/api/mon/setup', '/api/mon/set', '/api/mon/state']);
 const OPEN_PATH = /^\/(studio|live|vystup|telefon|napoveda)(\?[\w=&%.-]*)?$/;
 
 const server = http.createServer(async (req, res) => {
@@ -490,7 +491,7 @@ const server = http.createServer(async (req, res) => {
   } catch (e) {
     // ven jen srozumitelná zpráva (chyby Planning Center), nikdy výpis chyby (stack trace)
     const known = e.code >= 400 && e.code < 600;
-    if (!known && !(e instanceof SyntaxError)) console.error('   Chyba základny: ' + String(e && e.name || 'Error').replace(/[\r\n]/g, ' '));
+    if (!known && !(e instanceof SyntaxError)) console.error('   Chyba základny při požadavku ' + m + ' ' + (PAGES[p] || API_NAMES.has(p) ? p : '(jiná adresa)'));
     if (!res.headersSent) send(res, e instanceof SyntaxError ? 400 : known ? e.code : 500, { error: e instanceof SyntaxError ? 'Neplatná data' : known ? String(e.message).replace(/[\r\n]/g, ' ').slice(0, 300) : 'Interní chyba základny.' });
   }
 });
